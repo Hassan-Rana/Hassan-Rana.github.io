@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air Quality Assessment &amp; AQI Prediction — Project report · Hassan Rana</title>
+<meta name="description" content="Project report: forecasting AQI in six South Asian cities from historical and current data, weather and festivals.">
+<meta name="author" content="Muhammad Hassan Rana">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+:root{--ink:#121516;--ink2:#3a4044;--muted:#6b706c;--paper:#f6f4ee;--card:#fffdf8;--line:#dedad0;
+--accent:#6f8f1c;--accent-bg:#eef6d6;--amber:#b7862a;--amber-bg:#fbf1d9}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font:16px/1.65 'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:48px 28px 80px}
+.top{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);margin-bottom:40px}
+.top a{color:var(--ink2)}
+h1{font:400 44px/1.1 'Instrument Serif',Georgia,serif;margin:0 0 14px;letter-spacing:-.01em}
+h2{font:400 28px/1.2 'Instrument Serif',Georgia,serif;margin:48px 0 10px;padding-top:8px;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:26px 0 6px}
+.sub{font-size:18px;color:var(--ink2);margin:0 0 18px}
+.meta{font:13px/1.6 'Geist Mono',ui-monospace,monospace;color:var(--muted);margin-bottom:6px}
+.meta a{color:var(--accent)}
+a{color:var(--accent)}
+p,li{color:var(--ink2)}
+.abstract{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);padding:18px 22px;border-radius:6px;margin:26px 0}
+.abstract p{margin:.3em 0}
+.callout{background:var(--amber-bg);border-left:3px solid var(--amber);padding:12px 18px;border-radius:6px;margin:18px 0}
+.callout p{margin:.2em 0;color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.kpi b{display:block;font:400 30px/1.1 'Instrument Serif',Georgia,serif;color:var(--ink)}
+.kpi span{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:14px;background:var(--card)}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--ink);background:#efece3}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{background:var(--accent-bg)}
+.cap{font-size:13px;color:var(--muted);margin:4px 0 18px}
+figure{margin:20px 0}
+figure svg{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:6px}
+pre,code{font:13px/1.55 'Geist Mono',ui-monospace,monospace}
+pre{background:#1b1e20;color:#e6e3da;padding:14px 16px;border-radius:6px;overflow-x:auto}
+code{background:#ebe8de;padding:1px 4px;border-radius:3px}
+pre code{background:none;padding:0}
+ol.refs li{font-size:14px}
+.foot{margin-top:56px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.print{border:1px solid var(--line);background:var(--card);padding:6px 10px;border-radius:5px;cursor:pointer;font:inherit;font-size:13px}
+@media print{html,body{background:#fff}.top .print,.top a.back{display:none}.wrap{padding:0;max-width:none}
+h2{break-after:avoid}table,figure,.abstract,.kpis{break-inside:avoid}a{color:var(--ink)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="back" href="/#projects">← Hassan Rana · Projects</a>
+<button class="print" onclick="window.print()">Save as PDF / print</button></div>
+
+<p class="meta">PROJECT REPORT · Fall 2025, rebuilt November 2026</p>
+<h1>Air Quality Assessment &amp; AQI Prediction for South Asian Cities</h1>
+<p class="sub">Forecasting the Air Quality Index from historical and current data, weather, and the festivals and seasons that add to pollution</p>
+<p class="meta">Muhammad Hassan Rana · MSc Data Science, University of Debrecen<br>
+Code: <a href="https://github.com/Hassan-Rana/aqi-forecast-south-asia">github.com/Hassan-Rana/aqi-forecast-south-asia</a></p>
+
+<div class="abstract">
+<p><b>Abstract.</b> Air quality in the cities of the Indian subcontinent is among the worst in the world, and it changes sharply with the seasons and around festivals. This project forecasts the daily AQI for today and the next two days in six cities: Delhi, Lahore, Kolkata, Dhaka, Karachi and Mumbai. Daily pollution data from August 2022 to November 2026 is combined with weather and a calendar of occasions (fireworks, bonfires, crop burning, winter inversion), and gradient-boosted tree models forecast PM2.5 and PM10, which are converted to each country's AQI scale.</p>
+<p>On a held-out final year, next-day AQI was off by <b>21.8 points</b> on average and in the correct AQI category on <b>73%</b> of days. Error was 8% lower than a "same as today" forecast at one day ahead and 21% lower at three days. The festival and event features did not measurably improve accuracy with this data: the modelled pollution data smooths out short spikes such as Diwali fireworks.</p>
+</div>
+
+<div class="kpis">
+<div class="kpi"><b>21.8</b><span>AQI points mean error, 1 day ahead</span></div>
+<div class="kpi"><b>73%</b><span>days in the right AQI category, 1 day ahead</span></div>
+<div class="kpi"><b>−21%</b><span>error vs persistence, 3 days ahead</span></div>
+<div class="kpi"><b>9,426</b><span>city-days of data, 6 cities</span></div>
+</div>
+
+<h2>1. Motivation</h2>
+<p>Every winter, smog in Delhi and Lahore reaches levels many times above health guidelines. Schools close and flights are delayed. A reliable forecast a few days ahead helps people plan, especially people with asthma or heart conditions, and helps cities time measures such as construction bans or traffic restrictions.</p>
+<p>Pollution in the region is driven by more than weather and traffic. It rises when farmers burn crop stubble after the rice harvest, when cold still air traps smoke in winter, and on nights of fireworks or bonfires: Diwali, New Year's Eve, Shab-e-Barat, Lohri. The aim was to build a forecaster that uses both past and current measurements and knows about these occasions.</p>
+
+<h2>2. Data</h2>
+<p><b>Air quality.</b> Hourly PM2.5, PM10, NO₂, SO₂, CO, O₃ and dust for each city, from the Copernicus Atmosphere Monitoring Service (CAMS) global model via the Open-Meteo Air Quality API, averaged to local calendar days. The archive starts in August 2022.</p>
+<p><b>Weather.</b> Daily mean, minimum and maximum temperature, maximum wind speed and direction, humidity and rain from the ERA5 reanalysis (Open-Meteo Historical Weather API), and the Open-Meteo weather forecast for the coming days.</p>
+<p><b>Current data.</b> At forecast time, the last 30 days of air quality and the weather forecast for the next three days are downloaded fresh.</p>
+<table><thead><tr><th class="">City</th><th class="">Country</th><th class="">AQI scale</th><th class="n">Days</th><th class="n">Mean PM2.5</th><th class="n">Winter PM2.5 (Nov–Jan)</th><th class="n">Mean AQI</th></tr></thead><tbody><tr><td class="">Delhi</td><td class="">India</td><td class="">India NAQI</td><td class="n">1571</td><td class="n">75</td><td class="n">111</td><td class="n">182</td></tr><tr><td class="">Lahore</td><td class="">Pakistan</td><td class="">US EPA</td><td class="n">1571</td><td class="n">70</td><td class="n">120</td><td class="n">150</td></tr><tr><td class="">Kolkata</td><td class="">India</td><td class="">India NAQI</td><td class="n">1571</td><td class="n">58</td><td class="n">111</td><td class="n">117</td></tr><tr><td class="">Dhaka</td><td class="">Bangladesh</td><td class="">US EPA</td><td class="n">1571</td><td class="n">48</td><td class="n">72</td><td class="n">119</td></tr><tr><td class="">Karachi</td><td class="">Pakistan</td><td class="">US EPA</td><td class="n">1571</td><td class="n">30</td><td class="n">42</td><td class="n">90</td></tr><tr><td class="">Mumbai</td><td class="">India</td><td class="">India NAQI</td><td class="n">1571</td><td class="n">40</td><td class="n">67</td><td class="n">80</td></tr></tbody></table><p class="cap">PM2.5 in µg/m³, daily means of hourly CAMS values. Winter = November to January.</p>
+<p>Delhi, Kolkata and Lahore have the highest particulate levels, and in winter their PM2.5 is 50–90% above their yearly average. Karachi and Mumbai, on the coast, are cleaner because sea breezes disperse pollution.</p>
+
+<h2>3. Occasions, events and seasons</h2>
+<p>A calendar of dated occasions is stored in <code>data/events.csv</code> with the countries where each is celebrated. Each occasion has a lead-in and an after-effect window, so the model can see build-up before the night and the slow clean-out after it. Intensity is 1 on the day, 0.5 the day before, and falls off as 1/(1 + days) afterwards, scaled by the occasion's strength.</p>
+<table><thead><tr><th class="">Kind</th><th class="">Occasions in the calendar</th><th class="">Window</th></tr></thead><tbody><tr><td class="">Fireworks</td><td class="">Diwali (IN), New Year&#x27;s Eve (IN, PK, BD), Shab-e-Barat (PK, BD, IN), Independence Day (PK)</td><td class="">day before → 1–3 days after</td></tr><tr><td class="">Bonfires</td><td class="">Lohri (IN, PK), Holika Dahan (IN)</td><td class="">day of → 1 day after</td></tr><tr><td class="">Effigy burning</td><td class="">Dussehra (IN)</td><td class="">day of → 1 day after</td></tr><tr><td class="">Festival traffic</td><td class="">Eid al-Fitr (PK, BD, IN), Chhath Puja (IN)</td><td class="">1–2 days before → 1 day after</td></tr><tr><td class="">Cooking smoke</td><td class="">Eid al-Adha (PK, BD, IN)</td><td class="">day before → 2 days after</td></tr></tbody></table>
+<p>Smooth seasonal pressures are modelled separately as bell-shaped curves over the year:</p>
+<table><thead><tr><th class="">Season signal</th><th class="">When</th><th class="">Why it matters</th></tr></thead><tbody><tr><td class="">Crop-residue burning</td><td class="">peak early November; smaller peak late April</td><td class="">smoke from Punjab stubble fires; scaled by each city&#x27;s exposure (Delhi, Lahore 1.0 … Mumbai 0)</td></tr><tr><td class="">Winter inversion</td><td class="">December–January</td><td class="">cold, still air traps smoke near the ground; halved for coastal cities</td></tr><tr><td class="">Pre-monsoon dust</td><td class="">April–June</td><td class="">dust storms raise PM10</td></tr><tr><td class="">Monsoon</td><td class="">July–September</td><td class="">rain washes particles out</td></tr></tbody></table>
+<p>Lunar festival dates (Diwali, Eid, Shab-e-Barat) move every year, so the calendar lists them per year. Local events can be added in <code>data/custom_events.csv</code>.</p>
+
+<h2>4. Method</h2>
+<h3>4.1 Forecasting set-up</h3>
+<p>A forecast is issued at the end of day <i>t</i>, when that day's data is complete, for days <i>t</i>+1, <i>t</i>+2 and <i>t</i>+3. In practice that means today, tomorrow and the day after. Only information available at that time is used. Weather and the event calendar are known in advance; pollution values from after day <i>t</i> are never used.</p>
+<h3>4.2 Features</h3>
+<ul>
+<li><b>Recent history:</b> PM2.5 today and 1, 2 and 6 days before; 3-, 7- and 14-day means; 7-day variability; 3-day trend; PM10; NO₂, CO, SO₂, O₃ and dust today.</li>
+<li><b>Long history:</b> mean PM2.5 in the same week one year earlier.</li>
+<li><b>Weather:</b> today's weather and the target day's temperature, wind speed and direction, humidity and rain.</li>
+<li><b>Occasions:</b> intensity of fireworks, bonfires, effigy burning, festival traffic and Eid al-Adha cooking on the target day; days since the last fireworks night.</li>
+<li><b>Seasons:</b> crop burning (scaled per city), winter inversion, dust and monsoon.</li>
+<li><b>Calendar and place:</b> day of year (sine and cosine), weekday, city.</li>
+</ul>
+<h3>4.3 Model</h3>
+<p>For each horizon, two scikit-learn <code>HistGradientBoostingRegressor</code> models are trained: one for PM2.5 and one for PM10. They are trained on log-concentrations, which stabilises the very skewed winter values, with early stopping. One model covers all cities, with the city as a categorical feature, so cleaner and dirtier cities share what is learned about weather and seasons.</p>
+<h3>4.4 From concentrations to AQI</h3>
+<p>The AQI is the higher of the PM2.5 and PM10 sub-indices, each interpolated linearly between official breakpoints. Indian cities use India's National AQI (CPCB, categories Good to Severe). Pakistani and Bangladeshi cities use the US EPA scale with the 2024 PM2.5 breakpoints (Good to Hazardous), as most public dashboards there do.</p>
+<h3>4.5 Evaluation</h3>
+<p>Strict time split: models are trained on everything before 2025-11-22 and tested on the year 2025-11-22 – 2026-11-22, which includes a full winter, the crop-burning season and every festival once. Four methods are compared:</p>
+<ul><li>the full model;</li><li>the same model <b>without</b> occasion and season features (ablation);</li><li><b>persistence</b>: the next days' AQI equals today's, a strong baseline for air quality;</li><li>the 7-day mean.</li></ul>
+
+<h2>5. Results</h2>
+<table><thead><tr><th class="">Method</th><th class="n">MAE 1 day</th><th class="n">MAE 2 days</th><th class="n">MAE 3 days</th><th class="n">Category 1 day</th><th class="n">Category 2 days</th><th class="n">Category 3 days</th></tr></thead><tbody><tr class="hl"><td class="">Full model</td><td class="n">21.8</td><td class="n">28.8</td><td class="n">31.3</td><td class="n">73%</td><td class="n">64%</td><td class="n">60%</td></tr><tr><td class="">No occasion features</td><td class="n">21.6</td><td class="n">28.4</td><td class="n">30.8</td><td class="n">73%</td><td class="n">65%</td><td class="n">61%</td></tr><tr><td class="">Persistence</td><td class="n">23.6</td><td class="n">34.5</td><td class="n">39.8</td><td class="n">70%</td><td class="n">61%</td><td class="n">58%</td></tr><tr><td class="">7-day mean</td><td class="n">33.1</td><td class="n">36.2</td><td class="n">37.9</td><td class="n">62%</td><td class="n">60%</td><td class="n">58%</td></tr></tbody></table><p class="cap">MAE = mean absolute error in AQI points (lower is better). Category = share of days on which the predicted AQI band (e.g. Poor, Very Poor) matches the real one.</p>
+<figure><svg viewBox="0 0 760 300" role="img" aria-label="Forecast error by horizon (MAE, lower is better)">
+<text x="48" y="22" font-size="14" font-weight="600" fill="#121516">Forecast error by horizon (MAE, lower is better)</text>
+<line x1="48" x2="744" y1="254.0" y2="254.0" stroke="#e6e2d8"/>
+<text x="42" y="258.0" font-size="11" text-anchor="end" fill="#6b706c">0</text>
+<line x1="48" x2="744" y1="200.5" y2="200.5" stroke="#e6e2d8"/>
+<text x="42" y="204.5" font-size="11" text-anchor="end" fill="#6b706c">11</text>
+<line x1="48" x2="744" y1="147.0" y2="147.0" stroke="#e6e2d8"/>
+<text x="42" y="151.0" font-size="11" text-anchor="end" fill="#6b706c">22</text>
+<line x1="48" x2="744" y1="93.5" y2="93.5" stroke="#e6e2d8"/>
+<text x="42" y="97.5" font-size="11" text-anchor="end" fill="#6b706c">33</text>
+<line x1="48" x2="744" y1="40.0" y2="40.0" stroke="#e6e2d8"/>
+<text x="42" y="44.0" font-size="11" text-anchor="end" fill="#6b706c">45</text>
+<rect x="73.5" y="149.6" width="42.2" height="104.4" rx="2" fill="#6f8f1c"/>
+<text x="94.6" y="145.6" font-size="10" text-anchor="middle" fill="#3a4044">21.8</text>
+<rect x="118.8" y="150.3" width="42.2" height="103.7" rx="2" fill="#a9c45a"/>
+<text x="139.9" y="146.3" font-size="10" text-anchor="middle" fill="#3a4044">21.6</text>
+<rect x="164.0" y="140.7" width="42.2" height="113.3" rx="2" fill="#b7862a"/>
+<text x="185.1" y="136.7" font-size="10" text-anchor="middle" fill="#3a4044">23.6</text>
+<rect x="209.2" y="95.1" width="42.2" height="158.9" rx="2" fill="#9aa09b"/>
+<text x="230.4" y="91.1" font-size="10" text-anchor="middle" fill="#3a4044">33.1</text>
+<text x="164.0" y="272" font-size="12" text-anchor="middle" fill="#121516">1 day ahead</text>
+<rect x="305.5" y="115.8" width="42.2" height="138.2" rx="2" fill="#6f8f1c"/>
+<text x="326.6" y="111.8" font-size="10" text-anchor="middle" fill="#3a4044">28.8</text>
+<rect x="350.8" y="117.9" width="42.2" height="136.1" rx="2" fill="#a9c45a"/>
+<text x="371.9" y="113.9" font-size="10" text-anchor="middle" fill="#3a4044">28.4</text>
+<rect x="396.0" y="88.4" width="42.2" height="165.6" rx="2" fill="#b7862a"/>
+<text x="417.1" y="84.4" font-size="10" text-anchor="middle" fill="#3a4044">34.5</text>
+<rect x="441.2" y="80.5" width="42.2" height="173.5" rx="2" fill="#9aa09b"/>
+<text x="462.4" y="76.5" font-size="10" text-anchor="middle" fill="#3a4044">36.2</text>
+<text x="396.0" y="272" font-size="12" text-anchor="middle" fill="#121516">2 days ahead</text>
+<rect x="537.5" y="103.9" width="42.2" height="150.1" rx="2" fill="#6f8f1c"/>
+<text x="558.6" y="99.9" font-size="10" text-anchor="middle" fill="#3a4044">31.3</text>
+<rect x="582.8" y="106.3" width="42.2" height="147.7" rx="2" fill="#a9c45a"/>
+<text x="603.9" y="102.3" font-size="10" text-anchor="middle" fill="#3a4044">30.8</text>
+<rect x="628.0" y="62.9" width="42.2" height="191.1" rx="2" fill="#b7862a"/>
+<text x="649.1" y="58.9" font-size="10" text-anchor="middle" fill="#3a4044">39.8</text>
+<rect x="673.2" y="72.2" width="42.2" height="181.8" rx="2" fill="#9aa09b"/>
+<text x="694.4" y="68.2" font-size="10" text-anchor="middle" fill="#3a4044">37.9</text>
+<text x="628.0" y="272" font-size="12" text-anchor="middle" fill="#121516">3 days ahead</text>
+<rect x="48" y="284" width="10" height="10" rx="2" fill="#6f8f1c"/>
+<text x="62" y="293" font-size="11" fill="#3a4044">Full model</text>
+<rect x="133.0" y="284" width="10" height="10" rx="2" fill="#a9c45a"/>
+<text x="147.0" y="293" font-size="11" fill="#3a4044">No occasion features</text>
+<rect x="281.0" y="284" width="10" height="10" rx="2" fill="#b7862a"/>
+<text x="295.0" y="293" font-size="11" fill="#3a4044">Persistence</text>
+<rect x="372.3" y="284" width="10" height="10" rx="2" fill="#9aa09b"/>
+<text x="386.3" y="293" font-size="11" fill="#3a4044">7-day mean</text>
+<text x="744" y="22" font-size="11" text-anchor="end" fill="#6b706c">AQI points</text>
+</svg></figure>
+<p>The model beats both simple baselines at every horizon, and the advantage grows with the horizon: 8% lower error than persistence one day ahead and 21% three days ahead. Persistence is hard to beat for tomorrow, because air quality changes slowly from one day to the next. Further ahead, the weather forecast and the seasonal pattern carry more of the information.</p>
+<figure><svg viewBox="0 0 760 210" role="img" aria-label="1-day-ahead error by city (MAE)">
+<text x="16" y="22" font-size="14" font-weight="600" fill="#121516">1-day-ahead error by city (MAE)</text>
+<text x="748" y="22" font-size="11" text-anchor="end" fill="#6b706c">AQI points</text>
+<text x="142" y="55" font-size="12" text-anchor="end" fill="#121516">Karachi</text>
+<rect x="150.0" y="43" width="86.4" height="18" rx="2" fill="#6f8f1c"/>
+<text x="241.4" y="55" font-size="11" text-anchor="start" fill="#3a4044">9.4</text>
+<text x="142" y="81" font-size="12" text-anchor="end" fill="#121516">Dhaka</text>
+<rect x="150.0" y="69" width="106.7" height="18" rx="2" fill="#6f8f1c"/>
+<text x="261.7" y="81" font-size="11" text-anchor="start" fill="#3a4044">11.6</text>
+<text x="142" y="107" font-size="12" text-anchor="end" fill="#121516">Lahore</text>
+<rect x="150.0" y="95" width="137.8" height="18" rx="2" fill="#6f8f1c"/>
+<text x="292.8" y="107" font-size="11" text-anchor="start" fill="#3a4044">15.0</text>
+<text x="142" y="133" font-size="12" text-anchor="end" fill="#121516">Mumbai</text>
+<rect x="150.0" y="121" width="142.0" height="18" rx="2" fill="#6f8f1c"/>
+<text x="297.0" y="133" font-size="11" text-anchor="start" fill="#3a4044">15.4</text>
+<text x="142" y="159" font-size="12" text-anchor="end" fill="#121516">Kolkata</text>
+<rect x="150.0" y="147" width="204.3" height="18" rx="2" fill="#6f8f1c"/>
+<text x="359.3" y="159" font-size="11" text-anchor="start" fill="#3a4044">22.2</text>
+<text x="142" y="185" font-size="12" text-anchor="end" fill="#121516">Delhi</text>
+<rect x="150.0" y="173" width="523.8" height="18" rx="2" fill="#6f8f1c"/>
+<text x="678.8" y="185" font-size="11" text-anchor="start" fill="#3a4044">57.0</text>
+<line x1="150.0" x2="150.0" y1="36" y2="200" stroke="#9aa09b"/>
+</svg></figure>
+<p>Errors are largest in Delhi and Kolkata, where AQI swings the most in winter and the numbers are larger, and smallest in coastal Karachi. Note that the Indian and US AQI scales differ, so errors are comparable within a country rather than across countries.</p>
+<figure><svg viewBox="0 0 760 280" role="img" aria-label="Delhi actual vs predicted AQI">
+<text x="48" y="22" font-size="14" font-weight="600" fill="#121516">Delhi: real vs predicted AQI, next day (test year)</text>
+<line x1="48" x2="744" y1="240.0" y2="240.0" stroke="#e6e2d8"/>
+<text x="42" y="244.0" font-size="11" text-anchor="end" fill="#6b706c">0</text>
+<line x1="48" x2="744" y1="189.0" y2="189.0" stroke="#e6e2d8"/>
+<text x="42" y="193.0" font-size="11" text-anchor="end" fill="#6b706c">135</text>
+<line x1="48" x2="744" y1="138.0" y2="138.0" stroke="#e6e2d8"/>
+<text x="42" y="142.0" font-size="11" text-anchor="end" fill="#6b706c">270</text>
+<line x1="48" x2="744" y1="87.0" y2="87.0" stroke="#e6e2d8"/>
+<text x="42" y="91.0" font-size="11" text-anchor="end" fill="#6b706c">405</text>
+<line x1="48" x2="744" y1="36.0" y2="36.0" stroke="#e6e2d8"/>
+<text x="42" y="40.0" font-size="11" text-anchor="end" fill="#6b706c">540</text>
+<text x="48.0" y="256" font-size="11" text-anchor="middle" fill="#6b706c">Nov 25</text>
+<text x="122.6" y="256" font-size="11" text-anchor="middle" fill="#6b706c">Jan 26</text>
+<text x="294.7" y="256" font-size="11" text-anchor="middle" fill="#6b706c">Apr 26</text>
+<text x="468.7" y="256" font-size="11" text-anchor="middle" fill="#6b706c">Jul 26</text>
+<text x="644.6" y="256" font-size="11" text-anchor="middle" fill="#6b706c">Oct 26</text>
+<text x="703.8" y="256" font-size="11" text-anchor="middle" fill="#6b706c">Nov 26</text>
+<path d="M48,111 L50,123 L52,160 L54,143 L56,122 L58,175 L59,205 L61,203 L63,154 L65,137 L67,163 L69,163 L71,160 L73,183 L75,185 L77,197 L79,206 L81,197 L82,155 L84,115 L86,100 L88,95 L90,116 L92,171 L94,166 L96,123 L98,126 L100,118 L102,102 L103,98 L105,123 L107,204 L109,161 L111,124 L113,119 L115,103 L117,109 L119,119 L121,112 L123,114 L124,140 L126,138 L128,130 L130,149 L132,146 L134,131 L136,124 L138,123 L140,140 L142,165 L144,130 L146,121 L147,129 L149,122 L151,118 L153,103 L155,104 L157,115 L159,119 L161,149 L163,130 L165,166 L167,204 L168,192 L170,125 L172,126 L174,175 L176,169 L178,161 L180,118 L182,129 L184,123 L186,121 L188,128 L189,192 L191,201 L193,204 L195,206 L197,143 L199,135 L201,177 L203,209 L205,203 L207,193 L209,200 L211,170 L212,183 L214,184 L216,166 L218,190 L220,189 L222,180 L224,173 L226,177 L228,187 L230,189 L232,197 L233,177 L235,146 L237,120 L239,82 L241,99 L243,65 L245,149 L247,163 L249,160 L251,107 L253,85 L255,127 L256,97 L258,61 L260,133 L262,132 L264,80 L266,155 L268,166 L270,195 L272,205 L274,182 L276,134 L277,175 L279,127 L281,146 L283,153 L285,158 L287,183 L289,129 L291,118 L293,185 L295,175 L297,195 L298,76 L300,177 L302,156 L304,131 L306,80 L308,194 L310,181 L312,51 L314,65 L316,58 L318,93 L320,139 L321,134 L323,155 L325,170 L327,126 L329,130 L331,57 L333,61 L335,74 L337,128 L339,145 L341,51 L342,51 L344,51 L346,51 L348,168 L350,134 L352,98 L354,95 L356,53 L358,161 L360,204 L362,180 L363,59 L365,116 L367,166 L369,159 L371,167 L373,109 L375,140 L377,126 L379,110 L381,51 L383,51 L385,51 L386,73 L388,122 L390,51 L392,51 L394,51 L396,51 L398,51 L400,51 L402,51 L404,51 L406,51 L407,109 L409,150 L411,185 L413,190 L415,193 L417,167 L419,157 L421,162 L423,112 L425,70 L427,71 L429,51 L430,51 L432,109 L434,113 L436,108 L438,83 L440,80 L442,78 L444,140 L446,51 L448,65 L450,51 L451,67 L453,139 L455,115 L457,154 L459,181 L461,155 L463,171 L465,80 L467,51 L469,176 L471,199 L472,212 L474,206 L476,208 L478,215 L480,208 L482,216 L484,218 L486,169 L488,70 L490,51 L492,71 L494,115 L495,131 L497,59 L499,51 L501,51 L503,121 L505,190 L507,225 L509,220 L511,218 L513,222 L515,219 L516,210 L518,194 L520,211 L522,208 L524,206 L526,221 L528,213 L530,217 L532,215 L534,213 L536,206 L537,207 L539,219 L541,213 L543,202 L545,208 L547,203 L549,185 L551,208 L553,203 L555,186 L557,154 L559,176 L560,184 L562,199 L564,208 L566,204 L568,187 L570,201 L572,195 L574,192 L576,158 L578,180 L580,115 L581,82 L583,119 L585,89 L587,163 L589,211 L591,222 L593,212 L595,221 L597,216 L599,185 L601,197 L603,168 L604,175 L606,206 L608,225 L610,223 L612,220 L614,208 L616,192 L618,205 L620,218 L622,204 L624,180 L625,187 L627,191 L629,190 L631,206 L633,202 L635,209 L637,223 L639,220 L641,189 L643,164 L645,158 L646,168 L648,166 L650,133 L652,106 L654,171 L656,178 L658,172 L660,188 L662,181 L664,180 L666,212 L668,183 L669,183 L671,189 L673,174 L675,147 L677,184 L679,142 L681,167 L683,162 L685,155 L687,151 L689,161 L690,205 L692,155 L694,170 L696,174 L698,202 L700,222 L702,195 L704,176 L706,144 L708,130 L710,119 L711,118 L713,126 L715,168 L717,155 L719,148 L721,122 L723,124 L725,111 L727,110 L729,166 L731,184 L733,174 L734,197 L736,177 L738,156 L740,119 L742,121 L744,123" fill="none" stroke="#9aa09b" stroke-width="1.6"/>
+<path d="M48,116 L50,115 L52,123 L54,127 L56,122 L58,117 L59,195 L61,204 L63,167 L65,127 L67,160 L69,165 L71,128 L73,171 L75,187 L77,184 L79,202 L81,204 L82,185 L84,126 L86,119 L88,125 L90,120 L92,161 L94,207 L96,150 L98,123 L100,119 L102,114 L103,107 L105,121 L107,184 L109,194 L111,139 L113,122 L115,117 L117,106 L119,117 L121,125 L123,116 L124,133 L126,141 L128,144 L130,125 L132,136 L134,136 L136,126 L138,118 L140,123 L142,141 L144,144 L146,123 L147,118 L149,143 L151,121 L153,113 L155,104 L157,112 L159,119 L161,119 L163,158 L165,163 L167,177 L168,186 L170,147 L172,162 L174,151 L176,185 L178,137 L180,128 L182,123 L184,155 L186,125 L188,126 L189,155 L191,203 L193,198 L195,198 L197,183 L199,126 L201,157 L203,203 L205,204 L207,197 L209,186 L211,191 L212,169 L214,172 L216,187 L218,170 L220,192 L222,178 L224,189 L226,180 L228,184 L230,189 L232,185 L233,197 L235,185 L237,121 L239,111 L241,104 L243,120 L245,88 L247,153 L249,176 L251,152 L253,130 L255,96 L256,130 L258,112 L260,87 L262,137 L264,141 L266,144 L268,155 L270,175 L272,201 L274,200 L276,187 L277,156 L279,172 L281,123 L283,139 L285,151 L287,142 L289,183 L291,116 L293,123 L295,186 L297,175 L298,197 L300,133 L302,185 L304,147 L306,164 L308,168 L310,203 L312,176 L314,129 L316,120 L318,84 L320,140 L321,128 L323,135 L325,133 L327,153 L329,121 L331,108 L333,88 L335,108 L337,87 L339,110 L341,106 L342,78 L344,82 L346,81 L348,75 L350,166 L352,123 L354,111 L356,130 L358,151 L360,177 L362,203 L363,175 L365,88 L367,147 L369,138 L371,138 L373,160 L375,102 L377,99 L379,89 L381,121 L383,69 L385,82 L386,76 L388,80 L390,115 L392,101 L394,97 L396,79 L398,82 L400,99 L402,86 L404,68 L406,90 L407,161 L409,174 L411,177 L413,191 L415,186 L417,183 L419,168 L421,135 L423,133 L425,127 L427,75 L429,77 L430,58 L432,113 L434,169 L436,136 L438,154 L440,148 L442,134 L444,87 L446,83 L448,69 L450,77 L451,72 L453,85 L455,100 L457,102 L459,121 L461,167 L463,90 L465,169 L467,78 L469,120 L471,186 L472,199 L474,203 L476,205 L478,204 L480,210 L482,211 L484,217 L486,210 L488,154 L490,102 L492,118 L494,135 L495,166 L497,141 L499,62 L501,71 L503,116 L505,166 L507,206 L509,226 L511,218 L513,218 L515,220 L516,213 L518,204 L520,211 L522,208 L524,210 L526,211 L528,219 L530,209 L532,216 L534,213 L536,201 L537,210 L539,216 L541,221 L543,206 L545,210 L547,211 L549,204 L551,191 L553,206 L555,202 L557,197 L559,149 L560,174 L562,181 L564,191 L566,199 L568,201 L570,186 L572,201 L574,198 L576,195 L578,157 L580,195 L581,118 L583,158 L585,150 L587,147 L589,186 L591,211 L593,220 L595,218 L597,220 L599,205 L601,167 L603,194 L604,170 L606,192 L608,208 L610,220 L612,216 L614,217 L616,203 L618,199 L620,203 L622,213 L624,187 L625,185 L627,198 L629,189 L631,198 L633,209 L635,208 L637,209 L639,222 L641,215 L643,183 L645,171 L646,154 L648,175 L650,162 L652,141 L654,153 L656,187 L658,188 L660,187 L662,198 L664,186 L666,180 L668,206 L669,171 L671,202 L673,186 L675,140 L677,134 L679,188 L681,150 L683,163 L685,150 L687,159 L689,187 L690,153 L692,205 L694,166 L696,158 L698,175 L700,206 L702,210 L704,167 L706,160 L708,147 L710,133 L711,118 L713,118 L715,130 L717,159 L719,132 L721,137 L723,119 L725,120 L727,112 L729,109 L731,163 L733,196 L734,166 L736,191 L738,154 L740,124 L742,115 L744,121" fill="none" stroke="#6f8f1c" stroke-width="1.6"/>
+<rect x="48" y="266" width="10" height="3" fill="#9aa09b"/><text x="62" y="271" font-size="11" fill="#3a4044">Real</text>
+<rect x="108" y="266" width="10" height="3" fill="#6f8f1c"/><text x="122" y="271" font-size="11" fill="#3a4044">Predicted (1 day ahead)</text>
+</svg></figure>
+<p>The model follows the seasonal rise into winter and most multi-day episodes. It tends to smooth the sharpest single-day peaks.</p>
+
+<h3>5.1 Did the occasion features help?</h3>
+<table><thead><tr><th class="">Method</th><th class="n">MAE, all days</th><th class="n">MAE, festival/event days (n = 122)</th></tr></thead><tbody><tr class="hl"><td class="">Full model</td><td class="n">21.8</td><td class="n">24.5</td></tr><tr><td class="">No occasion features</td><td class="n">21.6</td><td class="n">26.2</td></tr><tr><td class="">Persistence</td><td class="n">23.6</td><td class="n">24.2</td></tr><tr><td class="">7-day mean</td><td class="n">33.1</td><td class="n">39.2</td></tr></tbody></table><p class="cap">1-day-ahead forecasts.</p>
+<p>No, not measurably. The model without occasion and season features is about as accurate overall, and the difference on event days is small and changes direction from one run to the next. The calendar and seasonal terms are largely redundant with information the model already has: day of year, recent PM2.5 and the same week last year already capture the seasonal pattern.</p>
+
+<h2>6. How much do occasions raise pollution?</h2>
+<p>For every occurrence of an occasion in a city, mean PM2.5 over the occasion window was compared with the surrounding days (4–10 days before and 6–10 days after, which removes most of the seasonal trend). The table reports the median over all years.</p>
+<figure><svg viewBox="0 0 760 340" role="img" aria-label="PM2.5 change during each occasion vs surrounding days (median)">
+<text x="16" y="22" font-size="14" font-weight="600" fill="#121516">PM2.5 change during each occasion vs surrounding days (median)</text>
+<text x="748" y="22" font-size="11" text-anchor="end" fill="#6b706c">%</text>
+<text x="142" y="55" font-size="12" text-anchor="end" fill="#121516">Chhath Puja · Delhi</text>
+<rect x="480.7" y="43" width="208.8" height="18" rx="2" fill="#6f8f1c"/>
+<text x="694.6" y="55" font-size="11" text-anchor="start" fill="#3a4044">+39%</text>
+<text x="142" y="81" font-size="12" text-anchor="end" fill="#121516">Eid al-Adha · Kolkata</text>
+<rect x="480.7" y="69" width="162.4" height="18" rx="2" fill="#6f8f1c"/>
+<text x="648.2" y="81" font-size="11" text-anchor="start" fill="#3a4044">+30%</text>
+<text x="142" y="107" font-size="12" text-anchor="end" fill="#121516">New Year&#x27;s Eve · Lahore</text>
+<rect x="480.7" y="95" width="102.0" height="18" rx="2" fill="#6f8f1c"/>
+<text x="587.7" y="107" font-size="11" text-anchor="start" fill="#3a4044">+19%</text>
+<text x="142" y="133" font-size="12" text-anchor="end" fill="#121516">Eid al-Adha · Dhaka</text>
+<rect x="480.7" y="121" width="90.6" height="18" rx="2" fill="#6f8f1c"/>
+<text x="576.4" y="133" font-size="11" text-anchor="start" fill="#3a4044">+17%</text>
+<text x="142" y="159" font-size="12" text-anchor="end" fill="#121516">Chhath Puja · Mumbai</text>
+<rect x="480.7" y="147" width="82.0" height="18" rx="2" fill="#6f8f1c"/>
+<text x="567.8" y="159" font-size="11" text-anchor="start" fill="#3a4044">+15%</text>
+<text x="142" y="185" font-size="12" text-anchor="end" fill="#121516">Shab-e-Barat · Karachi</text>
+<rect x="480.7" y="173" width="45.3" height="18" rx="2" fill="#6f8f1c"/>
+<text x="531.1" y="185" font-size="11" text-anchor="start" fill="#3a4044">+8%</text>
+<text x="142" y="211" font-size="12" text-anchor="end" fill="#121516">Diwali · Mumbai</text>
+<rect x="474.3" y="199" width="6.5" height="18" rx="2" fill="#b7862a"/>
+<text x="485.7" y="211" font-size="11" text-anchor="start" fill="#3a4044">-1%</text>
+<text x="142" y="237" font-size="12" text-anchor="end" fill="#121516">Diwali · Kolkata</text>
+<rect x="416.5" y="225" width="64.2" height="18" rx="2" fill="#b7862a"/>
+<text x="485.7" y="237" font-size="11" text-anchor="start" fill="#3a4044">-12%</text>
+<text x="142" y="263" font-size="12" text-anchor="end" fill="#121516">Diwali · Delhi</text>
+<rect x="414.4" y="251" width="66.4" height="18" rx="2" fill="#b7862a"/>
+<text x="485.7" y="263" font-size="11" text-anchor="start" fill="#3a4044">-12%</text>
+<text x="142" y="289" font-size="12" text-anchor="end" fill="#121516">Eid al-Adha · Karachi</text>
+<rect x="335.6" y="277" width="145.1" height="18" rx="2" fill="#b7862a"/>
+<text x="485.7" y="289" font-size="11" text-anchor="start" fill="#3a4044">-27%</text>
+<text x="142" y="315" font-size="12" text-anchor="end" fill="#121516">Dussehra · Kolkata</text>
+<rect x="150.0" y="303" width="330.7" height="18" rx="2" fill="#b7862a"/>
+<text x="485.7" y="315" font-size="11" text-anchor="start" fill="#3a4044">-61%</text>
+<line x1="480.7" x2="480.7" y1="36" y2="330" stroke="#9aa09b"/>
+</svg></figure>
+<table><thead><tr><th class="">Occasion</th><th class="">City</th><th class="n">Years</th><th class="n">Median change in PM2.5</th><th class="n">Mean PM2.5 during occasion</th></tr></thead><tbody><tr><td class="">Chhath Puja</td><td class="">Delhi</td><td class="n">5</td><td class="n">+38.7%</td><td class="n">119</td></tr><tr><td class="">Eid al-Adha</td><td class="">Kolkata</td><td class="n">4</td><td class="n">+30.1%</td><td class="n">41</td></tr><tr><td class="">New Year&#x27;s Eve</td><td class="">Lahore</td><td class="n">4</td><td class="n">+18.9%</td><td class="n">161</td></tr><tr><td class="">Eid al-Adha</td><td class="">Dhaka</td><td class="n">4</td><td class="n">+16.8%</td><td class="n">39</td></tr><tr><td class="">Chhath Puja</td><td class="">Mumbai</td><td class="n">5</td><td class="n">+15.2%</td><td class="n">66</td></tr><tr><td class="">Shab-e-Barat</td><td class="">Karachi</td><td class="n">4</td><td class="n">+8.4%</td><td class="n">43</td></tr><tr><td class="">New Year&#x27;s Eve</td><td class="">Kolkata</td><td class="n">4</td><td class="n">+7.3%</td><td class="n">120</td></tr><tr><td class="">Holika Dahan</td><td class="">Delhi</td><td class="n">4</td><td class="n">+5.2%</td><td class="n">69</td></tr><tr><td class="">Eid al-Adha</td><td class="">Delhi</td><td class="n">4</td><td class="n">+4.5%</td><td class="n">85</td></tr><tr><td class="">Shab-e-Barat</td><td class="">Lahore</td><td class="n">4</td><td class="n">+2.9%</td><td class="n">73</td></tr><tr><td class="">Eid al-Fitr</td><td class="">Karachi</td><td class="n">4</td><td class="n">+2.1%</td><td class="n">22</td></tr><tr><td class="">New Year&#x27;s Eve</td><td class="">Dhaka</td><td class="n">4</td><td class="n">+0.5%</td><td class="n">87</td></tr></tbody></table><p class="cap">The 12 largest changes. Full table: reports/event_impact.csv in the repository.</p>
+<p>Some occasions show a clear rise: Chhath Puja in Delhi, New Year's Eve in Lahore and Kolkata, Eid al-Adha in Kolkata and Dhaka. Diwali in Delhi, however, shows <b>-12%</b>, while ground stations in Delhi typically record sharp spikes on Diwali night. This is the key limitation of the data. CAMS is a global model on a ~40 km grid that is driven by emission inventories, which do not include a single night of fireworks, so it smooths these short local spikes away. With this data, the model cannot learn the festival effect, which explains the ablation result above.</p>
+
+<div class="callout"><p><b>Main finding.</b> The forecasting approach works and beats strong baselines. Measuring the effect of festivals, however, needs <b>ground-station data</b> such as the CPCB monitoring network. The code already includes a loader for CPCB's <code>city_day.csv</code> format for this next step.</p></div>
+
+<h2>7. Live forecast</h2>
+<p>A GitHub Actions workflow runs every day. It downloads the latest data, re-runs the evaluation and the occasion analysis, retrains the models on all data, and publishes a three-day forecast for every city with plain-language reasons (an occasion, crop-burning season, winter inversion, light wind, rain).</p>
+<table><thead><tr><th class="">City</th><th class="">Date</th><th class="n">AQI</th><th class="">Category</th><th class="">Main drivers</th></tr></thead><tbody><tr><td class="">Delhi</td><td class="">2026-11-28</td><td class="n">327</td><td class="">Very Poor</td><td class="">winter inversion season (smoke trapped near the ground); light wind (4 km/h)</td></tr><tr><td class="">Lahore</td><td class="">2026-11-28</td><td class="n">202</td><td class="">Very Unhealthy</td><td class="">winter inversion season (smoke trapped near the ground); light wind (6 km/h)</td></tr><tr><td class="">Kolkata</td><td class="">2026-11-28</td><td class="n">279</td><td class="">Poor</td><td class="">winter inversion season (smoke trapped near the ground); light wind (8 km/h)</td></tr><tr><td class="">Dhaka</td><td class="">2026-11-28</td><td class="n">154</td><td class="">Unhealthy</td><td class="">winter inversion season (smoke trapped near the ground); light wind (10 km/h)</td></tr><tr><td class="">Karachi</td><td class="">2026-11-28</td><td class="n">96</td><td class="">Moderate</td><td class="">—</td></tr><tr><td class="">Mumbai</td><td class="">2026-11-28</td><td class="n">134</td><td class="">Moderate</td><td class="">—</td></tr></tbody></table><p class="cap">Example output, first forecast day only. Issued 2026-11-28 09:17 UTC. The live version is updated daily in reports/latest_forecast.md.</p>
+
+<h2>8. Limitations and future work</h2>
+<ul>
+<li><b>Modelled, not measured data.</b> CAMS under-reads extreme smog peaks and misses local spikes. The next step is training on CPCB, Pakistan EPA and Bangladesh DoE station data.</li>
+<li><b>Perfect weather in training.</b> Training uses observed weather for the target day, while live forecasts use the weather forecast, so real-world error is somewhat higher than reported, more so at 3 days.</li>
+<li><b>Event calendar.</b> Only major national occasions are included, and lunar dates must be updated each year. Local events (rallies, sports finals, wedding season, fires) are missing.</li>
+<li><b>Point forecasts only.</b> Prediction intervals (for example quantile regression) would show how uncertain each forecast is.</li>
+<li><b>More cities and sources:</b> fire counts from satellites (NASA FIRMS) would measure crop burning directly instead of through a seasonal curve.</li>
+</ul>
+
+<h2>9. Reproducibility</h2>
+<pre><code>git clone https://github.com/Hassan-Rana/aqi-forecast-south-asia
+cd aqi-forecast-south-asia
+pip install -r requirements.txt
+python -m aqi fetch        # download history for all six cities
+python -m aqi evaluate     # time-split evaluation → reports/metrics.md
+python -m aqi impact       # occasion impact → reports/event_impact.csv
+python -m aqi train        # final models
+python -m aqi forecast all # three-day forecast
+streamlit run app.py       # dashboard
+python -m pytest -q        # tests</code></pre>
+<p>Numbers in this report come from the evaluation run with test period 2025-11-22 – 2026-11-22. The daily workflow re-runs it, so the figures in the repository move slightly as new data arrives.</p>
+
+<h2>References</h2>
+<ol class="refs">
+<li>Copernicus Atmosphere Monitoring Service (CAMS), global atmospheric composition forecasts, ECMWF.</li>
+<li>Open-Meteo Air Quality API and Historical Weather API — <a href="https://open-meteo.com">open-meteo.com</a>.</li>
+<li>Hersbach, H. et al. (2020). The ERA5 global reanalysis. <i>Quarterly Journal of the Royal Meteorological Society</i>, 146, 1999–2049.</li>
+<li>Central Pollution Control Board (2014). <i>National Air Quality Index</i>. Ministry of Environment, Forest and Climate Change, India.</li>
+<li>US EPA (2024). <i>Technical Assistance Document for the Reporting of Daily Air Quality – the Air Quality Index (AQI)</i>, updated PM2.5 breakpoints.</li>
+<li>Pedregosa, F. et al. (2011). Scikit-learn: Machine Learning in Python. <i>JMLR</i>, 12, 2825–2830.</li>
+</ol>
+
+<div class="foot">Muhammad Hassan Rana · MSc Data Science, University of Debrecen · <a href="/">hassan-rana.github.io</a></div>
+</div>
+</body>
+</html>

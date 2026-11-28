@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NLP Multi-Agent Synthesizer &amp; Reviewer — Project report · Hassan Rana</title>
+<meta name="description" content="Project report: multi-agent text analysis and tone checking with Llama 3.1 8B.">
+<meta name="author" content="Muhammad Hassan Rana">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+:root{--ink:#121516;--ink2:#3a4044;--muted:#6b706c;--paper:#f6f4ee;--card:#fffdf8;--line:#dedad0;
+--accent:#6f8f1c;--accent-bg:#eef6d6;--amber:#b7862a;--amber-bg:#fbf1d9}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font:16px/1.65 'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:48px 28px 80px}
+.top{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);margin-bottom:40px}
+.top a{color:var(--ink2)}
+h1{font:400 44px/1.1 'Instrument Serif',Georgia,serif;margin:0 0 14px;letter-spacing:-.01em}
+h2{font:400 28px/1.2 'Instrument Serif',Georgia,serif;margin:48px 0 10px;padding-top:8px;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:26px 0 6px}
+.sub{font-size:18px;color:var(--ink2);margin:0 0 18px}
+.meta{font:13px/1.6 'Geist Mono',ui-monospace,monospace;color:var(--muted);margin-bottom:6px}
+.meta a{color:var(--accent)}
+a{color:var(--accent)}
+p,li{color:var(--ink2)}
+.abstract{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);padding:18px 22px;border-radius:6px;margin:26px 0}
+.abstract p{margin:.3em 0}
+.callout{background:var(--amber-bg);border-left:3px solid var(--amber);padding:12px 18px;border-radius:6px;margin:18px 0}
+.callout p{margin:.2em 0;color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.kpi b{display:block;font:400 30px/1.1 'Instrument Serif',Georgia,serif;color:var(--ink)}
+.kpi span{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:14px;background:var(--card)}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--ink);background:#efece3}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{background:var(--accent-bg)}
+.cap{font-size:13px;color:var(--muted);margin:4px 0 18px}
+figure{margin:20px 0}
+figure svg{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:6px}
+pre,code{font:13px/1.55 'Geist Mono',ui-monospace,monospace}
+pre{background:#1b1e20;color:#e6e3da;padding:14px 16px;border-radius:6px;overflow-x:auto}
+code{background:#ebe8de;padding:1px 4px;border-radius:3px}
+pre code{background:none;padding:0}
+ol.refs li{font-size:14px}
+.foot{margin-top:56px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.print{border:1px solid var(--line);background:var(--card);padding:6px 10px;border-radius:5px;cursor:pointer;font:inherit;font-size:13px}
+@media print{html,body{background:#fff}.top .print,.top a.back{display:none}.wrap{padding:0;max-width:none}
+h2{break-after:avoid}table,figure,.abstract,.kpis{break-inside:avoid}a{color:var(--ink)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="back" href="/#projects">← Hassan Rana · Projects</a>
+<button class="print" onclick="window.print()">Save as PDF / print</button></div>
+
+<p class="meta">PROJECT REPORT · Spring 2026</p>
+<h1>NLP Multi-Agent Synthesizer &amp; Reviewer</h1>
+<p class="sub">Specialised Llama 3.1 (8B) agents that analyse a text, judge its tone, write a report and check each other’s work</p>
+<p class="meta">Muhammad Hassan Rana · MSc Data Science, University of Debrecen<br>
+Code: <a href="https://github.com/Hassan-Rana/nlp-multi-agent-reviewer">github.com/Hassan-Rana/nlp-multi-agent-reviewer</a></p>
+
+<div class="abstract">
+<p><b>Abstract.</b> One prompt to a small language model often misses details, adds claims that are not in the text, or misreads its tone. This project splits the job across four agents running on Llama 3.1 (8B) through Ollama. An <b>Analyst</b> extracts the content, a <b>Tone</b> agent judges how the text is written, a <b>Synthesizer</b> writes the report, and a <b>Reviewer</b> sends it back until it is faithful to the source.</p>
+<p>An independent rule-based tone checker cross-validates the Tone agent, and the whole pipeline is benchmarked against a single-prompt baseline on 24 labelled texts. The tone check reports sentiment, formality, politeness, confidence, emotions and tone shifts, with suggestions for adjusting the tone.</p>
+</div>
+
+<div class="callout"><p><b>Status of the results.</b> The pipeline, tone checker, benchmark and tests are complete. The comparison with Llama 3.1 (8B) is run locally with Ollama and will be added here. The numbers below come from the offline rule-based backend, which is the reference point that the language-model agents are compared against.</p></div>
+
+<h2>1. Motivation</h2>
+<p>Summarising a text and judging its tone sound simple, but small open models make typical mistakes. They drop important points, state things the text never said, and miss tone: they call a sarcastic complaint positive, or a polite but firm letter neutral. Large models do better but are expensive and cannot run locally.</p>
+<p>The question was whether a team of specialised agents with an explicit review step, all on a small 8-billion-parameter model that runs on a laptop, can be more reliable than one prompt.</p>
+
+<h2>2. System design</h2>
+<figure><svg viewBox="0 0 760 330" role="img" aria-label="Agent pipeline">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a4044"/></marker></defs>
+<style>.b{fill:#fffdf8;stroke:#3a4044;stroke-width:1.2}.g{fill:#eef6d6;stroke:#6f8f1c;stroke-width:1.4}.y{fill:#fbf1d9;stroke:#b7862a;stroke-width:1.2}
+.t{font:600 13px Geist,sans-serif;fill:#121516}.s{font:11px Geist,sans-serif;fill:#3a4044}.l{stroke:#3a4044;stroke-width:1.2;fill:none;marker-end:url(#a)}</style>
+<rect class="b" x="14" y="130" width="90" height="46" rx="6"/><text class="t" x="59" y="158" text-anchor="middle">Text</text>
+<rect class="g" x="150" y="40" width="170" height="62" rx="6"/><text class="t" x="235" y="64" text-anchor="middle">Analyst agent</text>
+<text class="s" x="235" y="84" text-anchor="middle">summary · key points · claims</text>
+<rect class="g" x="150" y="190" width="170" height="62" rx="6"/><text class="t" x="235" y="214" text-anchor="middle">Tone agent</text>
+<text class="s" x="235" y="234" text-anchor="middle">sentiment · formality · politeness</text>
+<rect class="y" x="150" y="280" width="170" height="40" rx="6"/><text class="s" x="235" y="304" text-anchor="middle">rule-based tone checker</text>
+<rect class="g" x="370" y="115" width="150" height="62" rx="6"/><text class="t" x="445" y="140" text-anchor="middle">Synthesizer</text>
+<text class="s" x="445" y="160" text-anchor="middle">draft report</text>
+<rect class="g" x="570" y="115" width="150" height="62" rx="6"/><text class="t" x="645" y="140" text-anchor="middle">Reviewer</text>
+<text class="s" x="645" y="160" text-anchor="middle">faithful? complete? tone?</text>
+<rect class="b" x="570" y="250" width="150" height="46" rx="6"/><text class="t" x="645" y="278" text-anchor="middle">Final report</text>
+<path class="l" d="M104,145 L148,75"/><path class="l" d="M104,162 L148,220"/>
+<path class="l" d="M235,280 L235,254"/>
+<path class="l" d="M320,72 L368,135"/><path class="l" d="M320,220 L368,160"/>
+<path class="l" d="M520,146 L568,146"/>
+<path class="l" d="M645,177 L645,248"/><text class="s" x="652" y="216">approved</text>
+<path class="l" d="M610,115 C590,70 480,70 460,113"/><text class="s" x="535" y="64" text-anchor="middle">issues → revise (max 2 rounds)</text>
+<path class="l" d="M320,300 C480,300 560,230 600,180" stroke-dasharray="4 3"/><text class="s" x="440" y="290">cross-check</text>
+</svg></figure>
+<ul>
+<li><b>Analyst agent</b>: reads only for content and returns a 2–4 sentence summary, the key points, named entities and the author’s claims, using only information in the text.</li>
+<li><b>Tone agent</b>: judges how the text is written: sentiment, formality, politeness, confidence, emotions, 3–5 tone adjectives, quotes as evidence, tone shifts, and suggestions. It receives the rule-based checker’s signals as evidence and may overrule them, for example for sarcasm.</li>
+<li><b>Synthesizer agent</b>: combines both into one report. On a revision round it gets the previous draft and the list of issues to fix.</li>
+<li><b>Reviewer agent</b>: checks the draft against the source for faithfulness (every statement supported), completeness (main points covered) and tone (labels match the evidence). It returns approved or not, a 1–10 score and typed issues: unsupported, missing, tone.</li>
+</ul>
+<p>Every agent answers in JSON. A tolerant parser handles common small-model habits such as code fences or text around the JSON. Temperature is low (0.2) with a fixed seed, so results can be repeated.</p>
+
+<h3>2.1 Cross-agent validation</h3>
+<p>The orchestrator does not rely on the Reviewer alone. After each draft it compares the reported tone with the rule-based checker. If one says positive and the other negative, and the wording is clearly one-sided, or a text with insults and shouting is labelled polite, a <i>tone</i> issue with the evidence is added and the draft goes back for revision. The tests use a scripted model to check exactly this case: a draft that calls an angry complaint “positive” is rejected, and the revised draft is approved.</p>
+
+<h3>2.2 Review loop</h3>
+<p>Draft → review → revise runs for at most two revision rounds. Unsupported statements always block approval, even if the Reviewer is lenient. Every step is recorded in a trace (agent, output, time), which the web interface shows.</p>
+
+<h2>3. Tone analysis</h2>
+<p>The rule-based tone checker is fast, needs no model, and serves both as the offline tone agent and as independent evidence for the language-model agents.</p>
+<table><thead><tr><th class="">Dimension</th><th class="">How it is measured</th></tr></thead><tbody><tr><td class="">Sentiment (positive / negative / neutral / mixed)</td><td class="">positive and negative word lists, negation in the 3 words before (“not good”), intensifiers (“very”, “extremely”), insults; mixed when both sides are strong</td></tr><tr><td class="">Formality (0–1)</td><td class="">average word length, formal connectives (“furthermore”, “regarding”), slang, contractions, exclamation marks, emoji, use of I/you</td></tr><tr><td class="">Politeness</td><td class="">courtesy markers (“please”, “kindly”, “would you”) vs insults and hostility</td></tr><tr><td class="">Confidence</td><td class="">hedges (“might”, “perhaps”, “I think”) vs boosters (“clearly”, “definitely”)</td></tr><tr><td class="">Aggression (0–1)</td><td class="">all-caps words, repeated “!!”, insults</td></tr><tr><td class="">Emotions</td><td class="">joy, anger, sadness, fear, surprise, trust word lists</td></tr><tr><td class="">Tone shifts</td><td class="">sentence-level sentiment; flags where it flips</td></tr></tbody></table>
+<h3>Example</h3>
+<pre><code>This is UNACCEPTABLE!!! I ordered the blender three weeks ago and it still hasn&#x27;t arrived. Your support team is useless and nobody answers the phone. I want a full refund today.</code></pre>
+<pre><code>{
+  &quot;tone&quot;: {
+    &quot;sentiment&quot;: &quot;negative&quot;,
+    &quot;formality&quot;: &quot;informal&quot;,
+    &quot;labels&quot;: [
+      &quot;negative&quot;,
+      &quot;informal&quot;,
+      &quot;impolite&quot;,
+      &quot;aggressive&quot;,
+      &quot;anger&quot;
+    ],
+    &quot;explanation&quot;: &quot;The text reads as negative, informal, impolite, aggressive, anger.&quot;
+  },
+  &quot;suggestions&quot;: [
+    &quot;Remove all-caps, repeated exclamation marks and insults; state the problem and the request calmly.&quot;,
+    &quot;Add a courteous opening and a clear, polite request.&quot;,
+    &quot;For professional readers, replace slang and contractions with full forms.&quot;
+  ],
+  &quot;review&quot;: {
+    &quot;approved&quot;: true,
+    &quot;score&quot;: 10,
+    &quot;issues&quot;: []
+  }
+}</code></pre>
+<p>Tone shift example — “The food was delicious. The service was terrible.” → <code>Sentence 1→2: positive → negative</code></p>
+
+<h2>4. Evaluation</h2>
+<h3>4.1 Benchmark set</h3>
+<table><thead><tr><th class="">Kind of text</th><th class="">Examples in the set</th></tr></thead><tbody><tr><td class="">Reviews</td><td class="">laptop, headphones, hotel, restaurant, phone</td></tr><tr><td class="">Complaints</td><td class="">angry customer (all caps), formal letter to a landlord, worried parent</td></tr><tr><td class="">Formal / business</td><td class="">budget e-mail, HR notice, investor update, policy change, apology letter</td></tr><tr><td class="">News and reports</td><td class="">city council decision, weather report, incident report, research summary with hedging</td></tr><tr><td class="">Informal / social</td><td class="">concert excitement, message to a friend, travel blog</td></tr><tr><td class="">Hard cases</td><td class="">sarcasm, a rude forum reply, mixed praise and criticism</td></tr></tbody></table><p class="cap">24 texts. Sentiment labels: positive 8, negative 7, neutral 7, mixed 2. Formality: informal 11, formal 13.</p>
+<h3>4.2 Metrics</h3>
+<table><thead><tr><th class="">Metric</th><th class="">What it measures</th></tr></thead><tbody><tr><td class="">Sentiment accuracy</td><td class="">the report&#x27;s sentiment label matches the reference label</td></tr><tr><td class="">Formality accuracy</td><td class="">the formal / informal label matches the reference</td></tr><tr><td class="">Key-point recall</td><td class="">share of the reference key points that appear in the summary and key points (≥ 50 % of their content words)</td></tr><tr><td class="">Lexical support</td><td class="">share of output sentences whose content words mostly (≥ 60 %) come from the source, a cheap check for invented content</td></tr><tr><td class="">Seconds per text</td><td class="">latency, including all agent calls and review rounds</td></tr></tbody></table>
+<h3>4.3 Compared pipelines</h3>
+<ul><li><b>Multi-agent</b>: Analyst + Tone → Synthesizer → Reviewer, with cross-validation and up to two revision rounds.</li>
+<li><b>Single prompt</b>: one prompt asks the same model for summary, key points and tone in one pass, with no review.</li></ul>
+
+<h2>5. Results</h2>
+<h3>5.1 Offline rule-based backend (reference)</h3>
+<table><thead><tr><th class="">Pipeline (offline rules backend)</th><th class="n">Sentiment</th><th class="n">Formality</th><th class="n">Key-point recall</th><th class="n">Lexical support</th></tr></thead><tbody><tr><td class="">multi-agent</td><td class="n">62%</td><td class="n">79%</td><td class="n">93%</td><td class="n">100%</td></tr><tr><td class="">single-prompt</td><td class="n">62%</td><td class="n">79%</td><td class="n">93%</td><td class="n">100%</td></tr></tbody></table><p class="cap">Without a language model, both pipelines use the same rule-based components, so they score the same. The summaries are extractive (copied sentences), which is why lexical support is 100 %.</p>
+<figure><svg viewBox="0 0 760 260" role="img" aria-label="Rule-based sentiment accuracy by true class (%)">
+<text x="48" y="22" font-size="14" font-weight="600" fill="#121516">Rule-based sentiment accuracy by true class (%)</text>
+<line x1="48" x2="744" y1="214.0" y2="214.0" stroke="#e6e2d8"/>
+<text x="42" y="218.0" font-size="11" text-anchor="end" fill="#6b706c">0</text>
+<line x1="48" x2="744" y1="170.5" y2="170.5" stroke="#e6e2d8"/>
+<text x="42" y="174.5" font-size="11" text-anchor="end" fill="#6b706c">25</text>
+<line x1="48" x2="744" y1="127.0" y2="127.0" stroke="#e6e2d8"/>
+<text x="42" y="131.0" font-size="11" text-anchor="end" fill="#6b706c">49</text>
+<line x1="48" x2="744" y1="83.5" y2="83.5" stroke="#e6e2d8"/>
+<text x="42" y="87.5" font-size="11" text-anchor="end" fill="#6b706c">74</text>
+<line x1="48" x2="744" y1="40.0" y2="40.0" stroke="#e6e2d8"/>
+<text x="42" y="44.0" font-size="11" text-anchor="end" fill="#6b706c">98</text>
+<rect x="67.1" y="58.6" width="132.7" height="155.4" rx="2" fill="#6f8f1c"/>
+<text x="133.5" y="54.6" font-size="10" text-anchor="middle" fill="#3a4044">87.5</text>
+<text x="135.0" y="232" font-size="12" text-anchor="middle" fill="#121516">positive</text>
+<rect x="241.1" y="112.5" width="132.7" height="101.5" rx="2" fill="#6f8f1c"/>
+<text x="307.5" y="108.5" font-size="10" text-anchor="middle" fill="#3a4044">57.1</text>
+<text x="309.0" y="232" font-size="12" text-anchor="middle" fill="#121516">negative</text>
+<rect x="415.1" y="137.9" width="132.7" height="76.1" rx="2" fill="#6f8f1c"/>
+<text x="481.5" y="133.9" font-size="10" text-anchor="middle" fill="#3a4044">42.9</text>
+<text x="483.0" y="232" font-size="12" text-anchor="middle" fill="#121516">neutral</text>
+<rect x="589.1" y="125.2" width="132.7" height="88.8" rx="2" fill="#6f8f1c"/>
+<text x="655.5" y="121.2" font-size="10" text-anchor="middle" fill="#3a4044">50.0</text>
+<text x="657.0" y="232" font-size="12" text-anchor="middle" fill="#121516">mixed</text>
+<rect x="48" y="244" width="10" height="10" rx="2" fill="#6f8f1c"/>
+<text x="62" y="253" font-size="11" fill="#3a4044">Rule-based tone checker</text>
+<text x="744" y="22" font-size="11" text-anchor="end" fill="#6b706c">% correct</text>
+</svg></figure>
+<table><thead><tr><th class="">Text</th><th class="">True sentiment</th><th class="">Rule-based label</th></tr></thead><tbody><tr><td class="">apology</td><td class="">positive</td><td class="">negative</td></tr><tr><td class="">sarcasm</td><td class="">negative</td><td class="">positive</td></tr><tr><td class="">hr notice</td><td class="">neutral</td><td class="">negative</td></tr><tr><td class="">weather report</td><td class="">neutral</td><td class="">negative</td></tr><tr><td class="">friend message</td><td class="">neutral</td><td class="">negative</td></tr><tr><td class="">landlord complaint</td><td class="">negative</td><td class="">mixed</td></tr><tr><td class="">policy change</td><td class="">neutral</td><td class="">negative</td></tr><tr><td class="">disappointed customer</td><td class="">mixed</td><td class="">positive</td></tr><tr><td class="">incident report</td><td class="">negative</td><td class="">neutral</td></tr></tbody></table><p class="cap">Where the word-based checker goes wrong: sarcasm, polite complaints, apologies with good news, and neutral notices that contain words such as “failure” or “weak”.</p>
+<p>Word lists get clear cases right, such as reviews, angry complaints and rude replies. They fail where meaning goes beyond individual words. “Oh great … thanks a lot” is read as positive. A formal letter about a broken heater is read as mixed. A notice that mentions “failure to complete” is read as negative. These are the cases the language-model Tone agent is meant to fix, while the rules keep it honest on the clear cases.</p>
+
+<h3>5.2 Llama 3.1 (8B): multi-agent vs single prompt</h3>
+<div class="callout"><p>To be added after the local benchmark run (<code>python -m nlpagents benchmark</code> with Ollama). The table will compare sentiment and formality accuracy, key-point recall, lexical support and latency for the two pipelines. The cost side is already known: the multi-agent pipeline makes 4 model calls per text, plus 2 per revision round, against 1 for the single prompt.</p></div>
+
+<h2>6. Discussion</h2>
+<p>Splitting the task gives each prompt one job and a short, specific output format, which suits small models. The explicit review step targets the most common failure, invented or unsupported content. The rule-based checker adds an independent signal that does not share the model’s blind spots. The trade-off is speed: several model calls instead of one.</p>
+
+<h2>7. Limitations and future work</h2>
+<ul>
+<li>The benchmark set is small (24 texts, labelled by one person). A larger set with several annotators would give more reliable numbers.</li>
+<li>Key-point recall and lexical support are word-overlap measures. They reward copying and can miss correct paraphrases. An LLM-as-judge or human rating would complement them.</li>
+<li>The rule-based checker is English-only and misses sarcasm by design.</li>
+<li>Next steps: compare with a larger model as a single prompt; measure how often the review loop actually changes the outcome; add Hungarian and Urdu texts.</li>
+</ul>
+
+<h2>8. Reproducibility</h2>
+<pre><code>ollama pull llama3.1:8b
+git clone https://github.com/Hassan-Rana/nlp-multi-agent-reviewer
+cd nlp-multi-agent-reviewer
+pip install -r requirements.txt
+python -m nlpagents analyze examples/complaint.txt          # multi-agent
+python -m nlpagents analyze examples/complaint.txt --single # baseline
+python -m nlpagents tone examples/complaint.txt             # quick tone check
+python -m nlpagents benchmark                               # comparison
+streamlit run app.py                                        # web interface
+python -m pytest -q                                         # tests, no model needed</code></pre>
+
+<h2>References</h2>
+<ol class="refs">
+<li>Meta AI (2024). <i>The Llama 3 Herd of Models</i>. arXiv:2407.21783.</li>
+<li>Ollama — run large language models locally. <a href="https://ollama.com">ollama.com</a></li>
+<li>Du, Y. et al. (2023). Improving Factuality and Reasoning in Language Models through Multiagent Debate. arXiv:2305.14325.</li>
+<li>Madaan, A. et al. (2023). Self-Refine: Iterative Refinement with Self-Feedback. <i>NeurIPS</i>.</li>
+<li>Hutto, C. &amp; Gilbert, E. (2014). VADER: A Parsimonious Rule-based Model for Sentiment Analysis of Social Media Text. <i>ICWSM</i>.</li>
+<li>Pavlick, E. &amp; Tetreault, J. (2016). An Empirical Analysis of Formality in Online Communication. <i>TACL</i>, 4, 61–74.</li>
+</ol>
+
+<div class="foot">Muhammad Hassan Rana · MSc Data Science, University of Debrecen · <a href="/">hassan-rana.github.io</a></div>
+</div>
+</body>
+</html>
