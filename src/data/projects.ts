@@ -52,7 +52,7 @@ export const projects: Project[] = [
     ],
     links: [
       { label: 'Source code on GitHub', href: 'https://github.com/Hassan-Rana/nlp-multi-agent-reviewer' },
-      { label: 'Project report', href: null },
+      { label: 'Project report', href: '/reports/nlp-multi-agent.html' },
     ],
   },
   {
@@ -69,7 +69,7 @@ export const projects: Project[] = [
     technologies: ['Python', 'scikit-learn', 'Time-series forecasting', 'Feature engineering', 'Open-Meteo API', 'Streamlit'],
     outcomes: [
       {
-        text: 'On a held-out year (Nov 2025 – Nov 2026), next-day AQI was off by 21.7 points on average and in the right AQI category on 73% of days. Error was 8% lower than a "same as today" forecast at 1 day ahead and 20% lower at 3 days ahead.',
+        text: 'On a held-out year (Nov 2025 – Nov 2026), next-day AQI was off by 21.8 points on average and in the right AQI category on 73% of days. Error was 8% lower than a "same as today" forecast at 1 day ahead and 21% lower at 3 days ahead.',
         verified: true,
       },
       {
@@ -79,7 +79,7 @@ export const projects: Project[] = [
     ],
     links: [
       { label: 'Source code on GitHub', href: 'https://github.com/Hassan-Rana/aqi-forecast-south-asia' },
-      { label: 'Project report', href: null },
+      { label: 'Project report', href: '/reports/aqi-forecast.html' },
     ],
   },
   /*{
