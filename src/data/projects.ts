@@ -82,6 +82,29 @@ export const projects: Project[] = [
       { label: 'Project report', href: '/reports/aqi-forecast.html' },
     ],
   },
+  {
+    slug: 'rag-study-assistant',
+    title: 'Local RAG Study Assistant',
+    period: 'Fall 2026',
+    status: 'completed',
+    summary:
+      'Ask questions about your own lecture notes and PDFs and get short answers with a citation to the exact file and page, all running offline on your own computer with Llama 3.1 (8B).',
+    problem:
+      'General chatbots answer study questions from their own training data, may invent details and can’t point to where in your course material an answer comes from. Students need answers grounded in their own notes that they can check.',
+    methodology:
+      'Splits PDFs and notes into passages that keep their file, page and heading, then finds the best matches with a hybrid of keyword search (BM25) and meaning-based search (embeddings), merged with Reciprocal Rank Fusion. Llama 3.1 runs locally through Ollama and must answer only from those passages and cite each sentence; a final check flags weakly supported sentences, and out-of-scope questions get “I can’t find this in your notes.”',
+    technologies: ['Python', 'Retrieval-augmented generation', 'Llama 3.1 (8B)', 'Ollama', 'BM25 + embeddings', 'Streamlit'],
+    outcomes: [
+      {
+        text: 'On 29 labelled questions about the sample notes, keyword search alone put the right passage first 93% of the time and in the top five every time, including questions asked in different words.',
+        verified: true,
+      },
+    ],
+    links: [
+      { label: 'How to use it on your PC', href: '/reports/rag-study-assistant.html' },
+      { label: 'Source code on GitHub', href: 'https://github.com/Hassan-Rana/rag-study-assistant' },
+    ],
+  },
   /*{
     slug: 'bokeh-air-quality-dashboard',
     title: 'Interactive Air-Quality Dashboard',

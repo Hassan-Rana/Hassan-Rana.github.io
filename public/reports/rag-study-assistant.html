@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local RAG Study Assistant — Setup guide · Hassan Rana</title>
+<meta name="description" content="How to install and use the local RAG study assistant on your PC: ask questions about your own lecture notes and get cited answers from Llama 3.1, offline.">
+<meta name="author" content="Muhammad Hassan Rana">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+:root{--ink:#121516;--ink2:#3a4044;--muted:#6b706c;--paper:#f6f4ee;--card:#fffdf8;--line:#dedad0;
+--accent:#6f8f1c;--accent-bg:#eef6d6;--amber:#b7862a;--amber-bg:#fbf1d9}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font:16px/1.65 'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:48px 28px 80px}
+.top{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);margin-bottom:40px}
+.top a{color:var(--ink2)}
+h1{font:400 44px/1.1 'Instrument Serif',Georgia,serif;margin:0 0 14px;letter-spacing:-.01em}
+h2{font:400 28px/1.2 'Instrument Serif',Georgia,serif;margin:48px 0 10px;padding-top:8px;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:26px 0 6px}
+.sub{font-size:18px;color:var(--ink2);margin:0 0 18px}
+.meta{font:13px/1.6 'Geist Mono',ui-monospace,monospace;color:var(--muted);margin-bottom:6px}
+.meta a{color:var(--accent)}
+a{color:var(--accent)}
+p,li{color:var(--ink2)}
+.abstract{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);padding:18px 22px;border-radius:6px;margin:26px 0}
+.abstract p{margin:.3em 0}
+.callout{background:var(--amber-bg);border-left:3px solid var(--amber);padding:12px 18px;border-radius:6px;margin:18px 0}
+.callout p{margin:.2em 0;color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.kpi b{display:block;font:400 30px/1.1 'Instrument Serif',Georgia,serif;color:var(--ink)}
+.kpi span{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:14px;background:var(--card)}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--ink);background:#efece3}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{background:var(--accent-bg)}
+.cap{font-size:13px;color:var(--muted);margin:4px 0 18px}
+figure{margin:20px 0}
+figure svg{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:6px}
+pre,code{font:13px/1.55 'Geist Mono',ui-monospace,monospace}
+pre{background:#1b1e20;color:#e6e3da;padding:14px 16px;border-radius:6px;overflow-x:auto}
+code{background:#ebe8de;padding:1px 4px;border-radius:3px}
+pre code{background:none;padding:0}
+ol.refs li{font-size:14px}
+.foot{margin-top:56px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.print{border:1px solid var(--line);background:var(--card);padding:6px 10px;border-radius:5px;cursor:pointer;font:inherit;font-size:13px}
+@media print{html,body{background:#fff}.top .print,.top a.back{display:none}.wrap{padding:0;max-width:none}
+h2{break-after:avoid}table,figure,.abstract,.kpis{break-inside:avoid}a{color:var(--ink)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="back" href="/#projects">← Hassan Rana · Projects</a>
+<button class="print" onclick="window.print()">Save as PDF / print</button></div>
+
+<div class="meta">Setup guide · Windows, macOS and Linux · <a href="https://github.com/Hassan-Rana/rag-study-assistant">Source code on GitHub</a></div>
+<h1>Local RAG Study Assistant</h1>
+<p class="sub">Ask questions about your own lecture notes and PDFs, and get short answers with a citation to the
+exact file and page, all on your own computer.</p>
+
+<div class="abstract">
+<p><b>How it works in one sentence:</b> you give it your course files, it finds the passages that match your
+question, and a language model running on your PC writes an answer from those passages only, citing each one.</p>
+<p>Your files never leave your computer. If your notes don't cover a question, it answers
+<i>"I can't find this in your notes."</i> instead of guessing.</p>
+</div>
+
+<div class="kpis">
+<div class="kpi"><b>≈ 15 min</b><span>one-time setup</span></div>
+<div class="kpi"><b>8 GB RAM</b><span>for AI-written answers (16 GB is smoother)</span></div>
+<div class="kpi"><b>≈ 6 GB</b><span>free disk space for the models</span></div>
+<div class="kpi"><b>PDF · MD · TXT</b><span>file types it reads</span></div>
+</div>
+
+<h2>What you need</h2>
+<ul>
+<li>A Windows 10/11, macOS or Linux computer.</li>
+<li><b>Python 3.10 or newer</b> (step 1).</li>
+<li><b>Ollama</b>, a free program that runs the language model locally (step 4). It is optional: without it the
+assistant still works, but it only quotes the most relevant sentences instead of writing an answer.</li>
+</ul>
+<p>The steps below are written for <b>Windows</b>. Mac and Linux differences are listed at the end of each step.</p>
+
+<h2>Step 1 — Install Python</h2>
+<ol>
+<li>Download Python from <a href="https://www.python.org/downloads/">python.org/downloads</a> and run the installer.</li>
+<li>On the first screen, <b>tick “Add python.exe to PATH”</b>, then click <i>Install Now</i>.</li>
+<li>Check it worked: open the Start menu, type <code>PowerShell</code>, open it and run:</li>
+</ol>
+<pre><code>python --version</code></pre>
+<p>You should see <code>Python 3.10</code> or higher. <i>Mac/Linux:</i> use <code>python3 --version</code>.</p>
+
+<h2>Step 2 — Download the assistant</h2>
+<ol>
+<li>Download the code as a ZIP: <a href="https://github.com/Hassan-Rana/rag-study-assistant/archive/refs/heads/main.zip">rag-study-assistant-main.zip</a>
+(or on <a href="https://github.com/Hassan-Rana/rag-study-assistant">GitHub</a>: green <i>Code</i> button → <i>Download ZIP</i>).</li>
+<li>Right-click the ZIP → <i>Extract All…</i> and put the folder somewhere easy, for example
+<code>Documents\rag-study-assistant-main</code>.</li>
+<li>Open the extracted folder in File Explorer, click the address bar, type <code>powershell</code> and press
+Enter. A PowerShell window opens <b>inside that folder</b>.</li>
+</ol>
+<p>If you use Git, <code>git clone https://github.com/Hassan-Rana/rag-study-assistant</code> does the same.</p>
+
+<h2>Step 3 — Install the Python packages</h2>
+<p>In that PowerShell window, run these lines one by one:</p>
+<pre><code>python -m venv .venv
+Set-ExecutionPolicy -Scope Process Bypass
+.venv\Scripts\activate
+pip install -r requirements.txt</code></pre>
+<p>After the third line, your prompt starts with <code>(.venv)</code>, which means the project's own Python
+environment is active. The install takes 1–3 minutes.</p>
+<p><i>Mac/Linux:</i> <code>python3 -m venv .venv</code>, then <code>source .venv/bin/activate</code>, then
+<code>pip install -r requirements.txt</code>. Skip the <code>Set-ExecutionPolicy</code> line.</p>
+
+<h2>Step 4 — Install the AI model (recommended)</h2>
+<ol>
+<li>Download and install Ollama from <a href="https://ollama.com/download">ollama.com/download</a>. It then runs
+in the background (llama icon in the system tray).</li>
+<li>In PowerShell, download the two models, about 5 GB together:</li>
+</ol>
+<pre><code>ollama pull llama3.1:8b
+ollama pull nomic-embed-text</code></pre>
+<p><code>llama3.1:8b</code> writes the answers; <code>nomic-embed-text</code> lets the search understand questions
+asked in your own words. Check both are there with <code>ollama list</code>.</p>
+
+<h2>Step 5 — Start studying</h2>
+<p>In the PowerShell window (still showing <code>(.venv)</code>):</p>
+<pre><code>python -m streamlit run app.py</code></pre>
+<p>Your browser opens at <code>http://localhost:8501</code> with the assistant. If it doesn't, open that address
+yourself. Then:</p>
+<ol>
+<li><b>Upload your files</b> in the left sidebar: drag in your lecture PDFs or notes. Indexing a semester of slides
+takes about a minute. Until you upload, it uses four sample notes so you can try it.</li>
+<li>Check that <b>“Use Llama 3.1 (Ollama)”</b> is switched on. The sidebar shows how many chunks it read and
+whether embeddings are on.</li>
+<li><b>Type a question</b> in the chat box at the bottom.</li>
+<li>Read the answer. Each sentence ends with a number like <code>[1]</code>; the list below the answer tells you
+which file and page that is. Open <i>Retrieved passages</i> to read the exact text it used.</li>
+</ol>
+<div class="callout"><p>An answer takes about 5–30 seconds depending on your computer. The first question after
+starting is the slowest, because the model is being loaded into memory.</p></div>
+
+<h2>Every time after that</h2>
+<p>Open PowerShell in the folder (step 2.3), then:</p>
+<pre><code>Set-ExecutionPolicy -Scope Process Bypass
+.venv\Scripts\activate
+python -m streamlit run app.py</code></pre>
+<p>To stop the assistant, close the browser tab and press <code>Ctrl + C</code> in PowerShell.</p>
+
+<h2>How to study with it</h2>
+<table><thead><tr><th>Goal</th><th>Example question</th></tr></thead><tbody>
+<tr><td>Understand a topic</td><td>“Explain classifier-free guidance.” Then open the cited slide.</td></tr>
+<tr><td>Test yourself</td><td>Write your own explanation from memory, then ask the same question and compare.</td></tr>
+<tr><td>Find where something was taught</td><td>“Where did we cover the CRPS?” gives file and page straight away.</td></tr>
+<tr><td>Ask in your own words</td><td>“My model memorises the training data, what can I do?” still finds the overfitting section.</td></tr>
+<tr><td>Compare two ideas</td><td>“What is the difference between MAE and RMSE?”</td></tr>
+</tbody></table>
+<p>Tips: one course per session works best, because answers then cite only that course. Ask specific questions;
+“Explain everything about lecture 4” gives weaker answers than three focused questions.</p>
+
+<h2>Using it from the terminal instead</h2>
+<p>For a course folder you use often, you can index it once and then ask from PowerShell:</p>
+<pre><code>python -m ragkit index "C:\Users\you\Documents\Generative Networks"
+python -m ragkit chat</code></pre>
+<p>The index is saved in the assistant's folder, so next time you only run <code>chat</code>. Press Enter on an
+empty line to quit. Run <code>index</code> again to switch to another course. Single question:
+<code>python -m ragkit ask "What is an epoch?"</code></p>
+
+<h2>Troubleshooting</h2>
+<table><thead><tr><th>You see</th><th>Fix</th></tr></thead><tbody>
+<tr><td><code>python</code> is not recognized</td><td>Reinstall Python with “Add python.exe to PATH” ticked, then open a new PowerShell window.</td></tr>
+<tr><td><code>streamlit</code> is not recognized</td><td>Use <code>python -m streamlit run app.py</code> and make sure the prompt shows <code>(.venv)</code>.</td></tr>
+<tr><td>“running scripts is disabled on this system”</td><td>Run <code>Set-ExecutionPolicy -Scope Process Bypass</code> first, then activate again. It only affects this window.</td></tr>
+<tr><td>“Ollama not reachable” in the sidebar</td><td>Start the Ollama app (Start menu), check <code>ollama list</code> shows both models, then refresh the browser page.</td></tr>
+<tr><td>A PDF gives no answers</td><td>It is probably scanned (pictures of pages). Run it through OCR first, or use a PDF where you can select the text.</td></tr>
+<tr><td>PowerPoint or Word files</td><td>Save them as PDF (<i>File → Save As → PDF</i>) and upload the PDF.</td></tr>
+<tr><td>Answers are very slow</td><td>Close other heavy programs. On 8 GB RAM, expect around 30 seconds per answer.</td></tr>
+</tbody></table>
+
+<h2>What's inside</h2>
+<p>Your files are split into short passages that keep their file name, page and heading. A question is matched
+with two searches, keyword search (BM25) and meaning-based search (embeddings), and their rankings are merged.
+The best five passages go to Llama 3.1 with the instruction to answer only from them and cite every sentence.
+A final check flags sentences that aren't backed by the cited passage. On 29 test questions about the sample
+notes, keyword search alone put the right passage first 93% of the time and in the top five every time.</p>
+<p>Code, tests and the full technical description: <a href="https://github.com/Hassan-Rana/rag-study-assistant">github.com/Hassan-Rana/rag-study-assistant</a>.</p>
+
+<div class="foot">Muhammad Hassan Rana · MSc Data Science, University of Debrecen · <a href="/">hassan-rana.github.io</a></div>
+</div>
+</body>
+</html>
