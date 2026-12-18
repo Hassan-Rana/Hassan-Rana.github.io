@@ -38,7 +38,7 @@ export const contact = {
   /** Phone is hidden unless you fill it in, e.g. "+36 30 000 0000". */
   phone: '+36 30 563 0611',
   /** Path to your CV inside /public. Replace the file to update it. */
-  cv: '/cv/Muhammad_Hassan_Rana_CV.pdf',
+  cv: '/cv/Muhammad_Hassan_CV.pdf',
 };
 
 export const navItems = [
