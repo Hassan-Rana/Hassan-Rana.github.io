@@ -265,6 +265,6 @@ export const projects: Project[] = [
       { text: 'About 90% classification accuracy on the recorded postures, using radar signals only.', verified: true },
       { text: 'Awarded $1,000 NGIRI Ignite funding for the final-year project.', verified: true },
     ],
-    links: [{ label: 'Project report', href: '/reports/mmwave-radar.html' }],
+    links: [{ label: 'Project report (PDF)', href: '/reports/mmWave_Radar_Report_Muhammad_Hassan.pdf' }],
   },
 ];
