@@ -259,12 +259,12 @@ export const projects: Project[] = [
     problem:
       'Detecting falls and recognising posture usually relies on cameras or wearables. Radar offers a contact-free alternative, but its signals need careful processing before a model can use them.',
     methodology:
-      'Collected and pre-processed mm-wave radar data, extracted features, trained neural-network models and evaluated them for human-activity recognition.',
-    technologies: ['mm-Wave radar', 'Neural networks', 'Signal processing', 'Python', 'MATLAB'],
+      'Recorded 150 sessions of 5 volunteers with a TI AWR2243 FMCW radar, capturing the raw signals with a DCA1000 board. Processed the raw data in MATLAB with range and Doppler FFTs into frequency-domain graphs, then classified those graphs with an LKNN model.',
+    technologies: ['mm-Wave radar (TI AWR2243)', 'DCA1000EVM', 'MATLAB', 'Signal processing (FFT)', 'LKNN classifier'],
     outcomes: [
+      { text: 'About 90% classification accuracy on the recorded postures, using radar signals only.', verified: true },
       { text: 'Awarded $1,000 NGIRI Ignite funding for the final-year project.', verified: true },
-      { text: 'Classification accuracy and evaluation results — to be added.', verified: false },
     ],
-    links: [{ label: 'Project report', href: null }],
+    links: [{ label: 'Project report', href: '/reports/mmwave-radar.html' }],
   },
 ];
