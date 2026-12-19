@@ -255,12 +255,12 @@ export const projects: Project[] = [
     status: 'completed',
     featured: true,
     summary:
-      'Undergraduate final-year project and research-assistant work: fusing mm-wave radar sensing with neural networks to tell different postures apart and detect falls.',
+      'Undergraduate final-year project and research-assistant work: combining mm-wave radar sensing with machine learning to tell different postures apart and detect falls.',
     problem:
       'Detecting falls and recognising posture usually relies on cameras or wearables. Radar offers a contact-free alternative, but its signals need careful processing before a model can use them.',
     methodology:
-      'Recorded 150 sessions of 5 volunteers with a TI AWR2243 FMCW radar, capturing the raw signals with a DCA1000 board. Processed the raw data in MATLAB with range and Doppler FFTs into frequency-domain graphs, then classified those graphs with an LKNN model.',
-    technologies: ['mm-Wave radar (TI AWR2243)', 'DCA1000EVM', 'MATLAB', 'Signal processing (FFT)', 'LKNN classifier'],
+      'Recorded 150 sessions of 5 volunteers with a TI AWR2243 FMCW radar, capturing the raw signals with a DCA1000 board. Processed the raw data in MATLAB with range and Doppler FFTs into frequency-domain graphs, then classified those graphs with a support vector machine (SVM) using a linear kernel.',
+    technologies: ['mm-Wave radar (TI AWR2243)', 'DCA1000EVM', 'MATLAB', 'Signal processing (FFT)', 'Linear-kernel SVM'],
     outcomes: [
       { text: 'About 90% classification accuracy on the recorded postures, using radar signals only.', verified: true },
       { text: 'Awarded $1,000 NGIRI Ignite funding for the final-year project.', verified: true },
