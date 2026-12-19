@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Posture Recognition &amp; Fall Detection with mm-Wave Radar — Project report · Muhammad Hassan</title>
+<meta name="description" content="Project report: recognising human postures and detecting falls from TI AWR2243 mm-wave radar signals, processed in MATLAB and classified with an LKNN model.">
+<meta name="author" content="Muhammad Hassan">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+:root{--ink:#121516;--ink2:#3a4044;--muted:#6b706c;--paper:#f6f4ee;--card:#fffdf8;--line:#dedad0;
+--accent:#6f8f1c;--accent-bg:#eef6d6;--amber:#b7862a;--amber-bg:#fbf1d9}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font:16px/1.65 'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:48px 28px 80px}
+.top{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);margin-bottom:40px}
+.top a{color:var(--ink2)}
+h1{font:400 44px/1.1 'Instrument Serif',Georgia,serif;margin:0 0 14px;letter-spacing:-.01em}
+h2{font:400 28px/1.2 'Instrument Serif',Georgia,serif;margin:48px 0 10px;padding-top:8px;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:26px 0 6px}
+.sub{font-size:18px;color:var(--ink2);margin:0 0 18px}
+.meta{font:13px/1.6 'Geist Mono',ui-monospace,monospace;color:var(--muted);margin-bottom:6px}
+.meta a{color:var(--accent)}
+a{color:var(--accent)}
+p,li{color:var(--ink2)}
+.abstract{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);padding:18px 22px;border-radius:6px;margin:26px 0}
+.abstract p{margin:.3em 0}
+.callout{background:var(--amber-bg);border-left:3px solid var(--amber);padding:12px 18px;border-radius:6px;margin:18px 0}
+.callout p{margin:.2em 0;color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.kpi b{display:block;font:400 30px/1.1 'Instrument Serif',Georgia,serif;color:var(--ink)}
+.kpi span{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:14px;background:var(--card)}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--ink);background:#efece3}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{background:var(--accent-bg)}
+.cap{font-size:13px;color:var(--muted);margin:4px 0 18px}
+figure{margin:20px 0}
+figure svg{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:6px}
+pre,code{font:13px/1.55 'Geist Mono',ui-monospace,monospace}
+pre{background:#1b1e20;color:#e6e3da;padding:14px 16px;border-radius:6px;overflow-x:auto}
+code{background:#ebe8de;padding:1px 4px;border-radius:3px}
+pre code{background:none;padding:0}
+ol.refs li{font-size:14px}
+.foot{margin-top:56px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.print{border:1px solid var(--line);background:var(--card);padding:6px 10px;border-radius:5px;cursor:pointer;font:inherit;font-size:13px}
+@media print{html,body{background:#fff}.top .print,.top a.back{display:none}.wrap{padding:0;max-width:none}
+h2{break-after:avoid}table,figure,.abstract,.kpis{break-inside:avoid}a{color:var(--ink)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="back" href="/#projects">← Muhammad Hassan · Projects</a>
+<button class="print" onclick="window.print()">Save as PDF / print</button></div>
+
+<p class="meta">PROJECT REPORT · Undergraduate final-year project, 2022 – 2023 · BE Electrical Engineering, NUST</p>
+<h1>Posture Recognition &amp; Fall Detection with mm-Wave Radar</h1>
+<p class="sub">Recognising how a person is positioned, and whether they have fallen, from radar signals alone, with no camera and nothing worn on the body.</p>
+
+<div class="abstract">
+<p><b>In short:</b> we recorded people with a Texas Instruments AWR2243 mm-wave radar and captured the raw signals with a DCA1000 board. We turned the signals into frequency-domain graphs in MATLAB and trained an LKNN classifier on them.</p>
+<p>Across 150 recordings of 5 people, the classifier identified the posture correctly about <b>90 %</b> of the time. The project received <b>$1,000 NGIRI Ignite</b> funding.</p>
+</div>
+
+<div class="kpis">
+<div class="kpi"><b>≈ 90 %</b><span>classification accuracy</span></div>
+<div class="kpi"><b>150</b><span>radar recordings</span></div>
+<div class="kpi"><b>5</b><span>volunteers</span></div>
+<div class="kpi"><b>$1,000</b><span>NGIRI Ignite funding</span></div>
+</div>
+
+<h2>1. Why radar?</h2>
+<p>Falls are a leading cause of injury for older people, and help often comes late when someone falls while alone. Most monitoring systems use one of two approaches:</p>
+<ul>
+<li><b>Cameras</b> raise privacy concerns, especially in bedrooms and bathrooms, and they struggle in the dark.</li>
+<li><b>Wearable sensors</b> only work if the person remembers to wear and charge them.</li>
+</ul>
+<p>A mm-wave radar avoids both problems. It sees no faces, works in darkness, and the person doesn't need to wear anything. It also senses very small movements, such as the motion of the chest, arms and legs.</p>
+<p>The question was whether those radar signals carry enough information to tell different body postures apart and to recognise a fall.</p>
+
+<h2>2. Hardware and data collection</h2>
+<h3>The radar: TI AWR2243</h3>
+<p>The AWR2243 is a single-chip FMCW (frequency-modulated continuous-wave) radar from Texas Instruments. It works in the 76–81 GHz band and has 3 transmit and 4 receive antennas.</p>
+<p>It sends short "chirps" whose frequency rises over time. When a chirp reflects off a person, the echo comes back slightly delayed and slightly shifted in frequency:</p>
+<ul>
+<li>The <b>delay</b> shows how far away each part of the body is (range).</li>
+<li>The <b>frequency shift</b> shows how fast it is moving towards or away from the radar (Doppler velocity).</li>
+</ul>
+
+<h3>Raw data capture: DCA1000EVM</h3>
+<p>The AWR2243 does not process its own data on the chip. We paired it with a <b>DCA1000EVM</b> capture board, which streamed the raw ADC samples from every receive antenna to a PC over Ethernet. Working with the raw samples meant we controlled every processing step ourselves in MATLAB.</p>
+
+<h3>Recordings</h3>
+<p>We recorded <b>5 volunteers</b> in front of the radar, for a total of <b>150 recordings</b>. Each recording is labelled with the posture or movement being performed, including falls.</p>
+
+<figure>
+<svg viewBox="0 0 760 150" xmlns="http://www.w3.org/2000/svg" font-family="Geist,Helvetica,Arial,sans-serif" role="img" aria-label="Pipeline: radar, raw data capture, MATLAB frequency processing, LKNN classifier, posture or fall">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b706c"/></marker></defs>
+<g font-size="13" text-anchor="middle">
+<rect x="10" y="35" width="130" height="70" rx="6" fill="#fffdf8" stroke="#dedad0"/><text x="75" y="64" font-weight="600" fill="#121516">TI AWR2243</text><text x="75" y="84" fill="#6b706c" font-size="12">FMCW radar, 76–81 GHz</text>
+<rect x="160" y="35" width="130" height="70" rx="6" fill="#fffdf8" stroke="#dedad0"/><text x="225" y="64" font-weight="600" fill="#121516">DCA1000EVM</text><text x="225" y="84" fill="#6b706c" font-size="12">raw ADC capture</text>
+<rect x="310" y="35" width="140" height="70" rx="6" fill="#fffdf8" stroke="#dedad0"/><text x="380" y="64" font-weight="600" fill="#121516">MATLAB</text><text x="380" y="84" fill="#6b706c" font-size="12">FFTs → frequency plots</text>
+<rect x="470" y="35" width="130" height="70" rx="6" fill="#eef6d6" stroke="#6f8f1c"/><text x="535" y="64" font-weight="600" fill="#121516">LKNN</text><text x="535" y="84" fill="#6b706c" font-size="12">classifier</text>
+<rect x="620" y="35" width="130" height="70" rx="6" fill="#fffdf8" stroke="#dedad0"/><text x="685" y="64" font-weight="600" fill="#121516">Posture / fall</text><text x="685" y="84" fill="#6b706c" font-size="12">≈ 90 % accuracy</text>
+</g>
+<g stroke="#6b706c" stroke-width="1.5" marker-end="url(#a)"><line x1="140" y1="70" x2="158" y2="70"/><line x1="290" y1="70" x2="308" y2="70"/><line x1="450" y1="70" x2="468" y2="70"/><line x1="600" y1="70" x2="618" y2="70"/></g>
+<text x="380" y="135" text-anchor="middle" font-size="12" fill="#6b706c">5 volunteers · 150 recordings</text>
+</svg>
+<figcaption class="cap">Figure 1. The processing pipeline, from radar chirps to a predicted posture.</figcaption>
+</figure>
+
+<h2>3. Signal processing in MATLAB</h2>
+<p>Raw ADC samples are not directly useful to a classifier, so we converted each recording into frequency-domain graphs in MATLAB. For an FMCW radar this follows the standard chain:</p>
+<ol>
+<li><b>Organise the samples</b> into a data cube with one axis each for samples within a chirp, chirps within a frame, and receive antennas.</li>
+<li><b>Range FFT</b> across the samples of each chirp. Each frequency bin corresponds to a distance from the radar, so peaks show where the body is.</li>
+<li><b>Doppler FFT</b> across chirps for each range bin. This gives a range–Doppler map: how much energy sits at each distance and each speed.</li>
+<li><b>Remove static clutter</b> such as walls and furniture, which have zero Doppler.</li>
+<li><b>Follow the frequency content over time.</b> A posture or movement leaves a characteristic pattern, called a signature: standing still, sitting down and falling look very different.</li>
+</ol>
+<p>The resulting graphs were the input to the classifier.</p>
+
+<h2>4. Classification with LKNN</h2>
+<p>We trained an <b>LKNN</b> model on the labelled frequency-domain graphs and measured its accuracy on test recordings.</p>
+<p>This kind of data suits a learned classifier, because different postures overlap at any single instant. The difference only becomes clear in how the energy spreads across range and Doppler over time.</p>
+
+<h2>5. Results</h2>
+<p>The classifier recognised the posture correctly in about <b>90 %</b> of test recordings. This showed that the radar's frequency information alone is enough to tell postures apart and to detect falls, without any camera.</p>
+<div class="callout"><p><b>Funding.</b> The project was awarded <b>$1,000</b> of NGIRI Ignite funding (National Grassroots ICT Research Initiative, Pakistan) for final-year projects.</p></div>
+
+<h2>6. Limitations and what I would do next</h2>
+<ul>
+<li><b>Small dataset.</b> 150 recordings of 5 people is enough to show the idea works, but not enough to claim it works for everyone. Body size, clothing, speed of movement and the room all change the signal.</li>
+<li><b>Testing on unseen people.</b> If recordings of the same person appear in both training and testing, the accuracy can be optimistic. A stricter test trains on four people and tests on the fifth, rotating through all five (leave-one-subject-out).</li>
+<li><b>Per-class results.</b> For fall detection, a missed fall is far worse than a false alarm. A confusion matrix, and the recall on the fall class specifically, matter more than overall accuracy.</li>
+<li><b>Real-time use.</b> The processing was done offline in MATLAB. A deployed system would run the FFTs continuously on an embedded processor and raise an alert within seconds.</li>
+<li><b>Modern models.</b> Convolutional networks on range–Doppler images, or point-cloud models, are the current state of the art and would be a natural comparison.</li>
+</ul>
+
+<h2>7. Skills used</h2>
+<p>FMCW radar principles, TI mmWave hardware (AWR2243, DCA1000EVM), digital signal processing (FFT, range–Doppler processing, clutter removal), MATLAB, data collection and labelling, and machine-learning classification and evaluation.</p>
+
+<div class="foot">Muhammad Hassan · MSc Data Science, University of Debrecen · <a href="/">hassan-rana.github.io</a></div>
+</div>
+</body>
+</html>
