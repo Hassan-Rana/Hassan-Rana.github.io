@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Posture Recognition &amp; Fall Detection with mm-Wave Radar — Project report · Muhammad Hassan</title>
-<meta name="description" content="Project report: recognising human postures and detecting falls from TI AWR2243 mm-wave radar signals, processed in MATLAB and classified with an LKNN model.">
+<meta name="description" content="Project report: recognising human postures and detecting falls from TI AWR2243 mm-wave radar signals, processed in MATLAB and classified with a linear-kernel support vector machine.">
 <meta name="author" content="Muhammad Hassan">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,7 +64,7 @@ h2{break-after:avoid}table,figure,.abstract,.kpis{break-inside:avoid}a{color:var
 <p class="sub">Recognising how a person is positioned, and whether they have fallen, from radar signals alone, with no camera and nothing worn on the body.</p>
 
 <div class="abstract">
-<p><b>In short:</b> we recorded people with a Texas Instruments AWR2243 mm-wave radar and captured the raw signals with a DCA1000 board. We turned the signals into frequency-domain graphs in MATLAB and trained an LKNN classifier on them.</p>
+<p><b>In short:</b> we recorded people with a Texas Instruments AWR2243 mm-wave radar and captured the raw signals with a DCA1000 board. We turned the signals into frequency-domain graphs in MATLAB and trained a support vector machine (SVM) with a linear kernel on them.</p>
 <p>Across 150 recordings of 5 people, the classifier identified the posture correctly about <b>90 %</b> of the time. The project received <b>$1,000 NGIRI Ignite</b> funding.</p>
 </div>
 
@@ -100,13 +100,13 @@ h2{break-after:avoid}table,figure,.abstract,.kpis{break-inside:avoid}a{color:var
 <p>We recorded <b>5 volunteers</b> in front of the radar, for a total of <b>150 recordings</b>. Each recording is labelled with the posture or movement being performed, including falls.</p>
 
 <figure>
-<svg viewBox="0 0 760 150" xmlns="http://www.w3.org/2000/svg" font-family="Geist,Helvetica,Arial,sans-serif" role="img" aria-label="Pipeline: radar, raw data capture, MATLAB frequency processing, LKNN classifier, posture or fall">
+<svg viewBox="0 0 760 150" xmlns="http://www.w3.org/2000/svg" font-family="Geist,Helvetica,Arial,sans-serif" role="img" aria-label="Pipeline: radar, raw data capture, MATLAB frequency processing, linear SVM classifier, posture or fall">
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b706c"/></marker></defs>
 <g font-size="13" text-anchor="middle">
 <rect x="10" y="35" width="130" height="70" rx="6" fill="#fffdf8" stroke="#dedad0"/><text x="75" y="64" font-weight="600" fill="#121516">TI AWR2243</text><text x="75" y="84" fill="#6b706c" font-size="12">FMCW radar, 76–81 GHz</text>
 <rect x="160" y="35" width="130" height="70" rx="6" fill="#fffdf8" stroke="#dedad0"/><text x="225" y="64" font-weight="600" fill="#121516">DCA1000EVM</text><text x="225" y="84" fill="#6b706c" font-size="12">raw ADC capture</text>
 <rect x="310" y="35" width="140" height="70" rx="6" fill="#fffdf8" stroke="#dedad0"/><text x="380" y="64" font-weight="600" fill="#121516">MATLAB</text><text x="380" y="84" fill="#6b706c" font-size="12">FFTs → frequency plots</text>
-<rect x="470" y="35" width="130" height="70" rx="6" fill="#eef6d6" stroke="#6f8f1c"/><text x="535" y="64" font-weight="600" fill="#121516">LKNN</text><text x="535" y="84" fill="#6b706c" font-size="12">classifier</text>
+<rect x="470" y="35" width="130" height="70" rx="6" fill="#eef6d6" stroke="#6f8f1c"/><text x="535" y="64" font-weight="600" fill="#121516">Linear SVM</text><text x="535" y="84" fill="#6b706c" font-size="12">linear-kernel classifier</text>
 <rect x="620" y="35" width="130" height="70" rx="6" fill="#fffdf8" stroke="#dedad0"/><text x="685" y="64" font-weight="600" fill="#121516">Posture / fall</text><text x="685" y="84" fill="#6b706c" font-size="12">≈ 90 % accuracy</text>
 </g>
 <g stroke="#6b706c" stroke-width="1.5" marker-end="url(#a)"><line x1="140" y1="70" x2="158" y2="70"/><line x1="290" y1="70" x2="308" y2="70"/><line x1="450" y1="70" x2="468" y2="70"/><line x1="600" y1="70" x2="618" y2="70"/></g>
@@ -126,9 +126,16 @@ h2{break-after:avoid}table,figure,.abstract,.kpis{break-inside:avoid}a{color:var
 </ol>
 <p>The resulting graphs were the input to the classifier.</p>
 
-<h2>4. Classification with LKNN</h2>
-<p>We trained an <b>LKNN</b> model on the labelled frequency-domain graphs and measured its accuracy on test recordings.</p>
-<p>This kind of data suits a learned classifier, because different postures overlap at any single instant. The difference only becomes clear in how the energy spreads across range and Doppler over time.</p>
+<h2>4. Classification with a linear-kernel SVM</h2>
+<p>We converted the frequency-domain graphs of each recording into feature vectors and trained a <b>support vector machine (SVM) with a linear kernel</b> to predict the posture or activity. We then measured its accuracy on test recordings.</p>
+<p>For two classes, a linear SVM finds the straight dividing boundary (a hyperplane) that separates the examples with the widest possible margin. The examples closest to the boundary, the support vectors, define it. Problems with more than two classes are handled by combining several two-class SVMs; MATLAB's <code>fitcecoc</code> does this by default.</p>
+<h3>Why a linear kernel suits this data</h3>
+<ul>
+<li>Each recording gives a very long feature vector (every range, Doppler or time–frequency bin is a feature), but there are only 150 recordings. With far more features than examples, the classes are often separable by a straight boundary, and a linear model is less likely to overfit than a curved one.</li>
+<li>It has one main setting to tune (the margin penalty <i>C</i>), which is reliable on a small dataset.</li>
+<li>It is fast to train and to run, which matters for a real-time system.</li>
+<li>Its weights can be mapped back onto the range–Doppler bins, showing which distances and speeds the model uses to recognise each activity.</li>
+</ul>
 
 <h2>5. Results</h2>
 <p>The classifier recognised the posture correctly in about <b>90 %</b> of test recordings. This showed that the radar's frequency information alone is enough to tell postures apart and to detect falls, without any camera.</p>
@@ -144,7 +151,7 @@ h2{break-after:avoid}table,figure,.abstract,.kpis{break-inside:avoid}a{color:var
 </ul>
 
 <h2>7. Skills used</h2>
-<p>FMCW radar principles, TI mmWave hardware (AWR2243, DCA1000EVM), digital signal processing (FFT, range–Doppler processing, clutter removal), MATLAB, data collection and labelling, and machine-learning classification and evaluation.</p>
+<p>FMCW radar principles, TI mmWave hardware (AWR2243, DCA1000EVM), digital signal processing (FFT, range–Doppler processing, clutter removal), MATLAB, data collection and labelling, and support vector machine classification and evaluation.</p>
 
 <div class="foot">Muhammad Hassan · MSc Data Science, University of Debrecen · <a href="/">hassan-rana.github.io</a></div>
 </div>
