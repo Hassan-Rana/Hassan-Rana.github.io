@@ -105,6 +105,107 @@ export const projects: Project[] = [
       { label: 'Source code on GitHub', href: 'https://github.com/Hassan-Rana/rag-study-assistant' },
     ],
   },
+  {
+    slug: 'var-backtesting',
+    title: 'Value-at-Risk Model Backtesting (1926 – 2026)',
+    period: 'Fall 2026',
+    status: 'completed',
+    featured: true,
+    summary:
+      'Forecasts one-day 99% Value-at-Risk and 97.5% Expected Shortfall for the US stock market every trading day since 1934 with six risk models, then judges them with the backtests banks and regulators use.',
+    problem:
+      'Banks set capital and trading limits from VaR models, but a model that looks fine in calm years can fail badly in a crash. The question was which common models would have survived nearly 100 years of real market history, including 1987, 2008 and 2020.',
+    methodology:
+      'Built historical simulation (250 and 500 days), normal, EWMA (RiskMetrics), GARCH(1,1) with Student-t errors fitted by maximum likelihood, and filtered historical simulation. Each forecast uses only data up to the day before. Judged 23,860 daily forecasts with the Kupiec and Christoffersen tests, the Basel traffic light and the Acerbi–Szekely test for Expected Shortfall. GitHub Actions downloads fresh data and reruns everything every month.',
+    technologies: ['Python', 'NumPy', 'SciPy', 'pandas', 'GARCH', 'Risk management', 'GitHub Actions'],
+    outcomes: [
+      {
+        text: 'Filtered historical simulation was breached on 1.01% of days (241 breaches against 239 expected), had no Basel red-zone year in 95 test years and passed the Expected Shortfall test. Historical simulation, the most common bank model, was breached on 1.64% of days and its breaches clustered in crises.',
+        verified: true,
+      },
+    ],
+    links: [{ label: 'Source code and results on GitHub', href: 'https://github.com/Hassan-Rana/var-backtesting' }],
+  },
+  {
+    slug: 'option-pricing-engine',
+    title: 'Option Pricing Engine',
+    period: 'Fall 2026',
+    status: 'completed',
+    summary:
+      'Prices the same options four independent ways — Black–Scholes, binomial trees, Monte Carlo and Longstaff–Schwartz regression — checks that they agree, and measures how much risk is left after delta hedging.',
+    problem:
+      'Pricing methods trade speed against flexibility, and a trader who sells an option is left with risk even after hedging. The aim was to build each method from scratch, test them against each other and quantify hedging error.',
+    methodology:
+      'Implemented Black–Scholes prices, all five Greeks and implied volatility; Cox–Ross–Rubinstein trees for European and American options; Monte Carlo with antithetic and control variates, including Asian options; Longstaff–Schwartz for American puts; and a simulation of a short call hedged at different frequencies. 11 automated tests check textbook values, put–call parity and the Greeks against finite differences.',
+    technologies: ['Python', 'NumPy', 'SciPy', 'Monte Carlo simulation', 'Derivatives pricing'],
+    outcomes: [
+      {
+        text: 'A geometric-Asian control variate gave the accuracy of about 2,000× more simulation paths. Hedging error fell with the square root of the number of rebalances (measured slope −0.486, theory −0.5).',
+        verified: true,
+      },
+    ],
+    links: [{ label: 'Source code and results on GitHub', href: 'https://github.com/Hassan-Rana/option-pricing-engine' }],
+  },
+  {
+    slug: 'portfolio-backtest',
+    title: 'Portfolio Construction Backtest',
+    period: 'Fall 2026',
+    status: 'completed',
+    summary:
+      'Do portfolio optimisers beat simply splitting money equally? A walk-forward test of six allocation rules on 95 years of US industry returns, after trading costs.',
+    problem:
+      'Optimised portfolios look best on the data they were fitted to, but their inputs — especially expected returns — are very noisy. The question was which rules still add value out of sample once transaction costs are counted.',
+    methodology:
+      'Compared equal weights, inverse volatility, minimum variance and maximum Sharpe (both with Ledoit–Wolf shrinkage), risk parity and Hierarchical Risk Parity on Ken French’s 12 industry portfolios, 1931–2026. Each month the rules see only the past 60 months; weights drift between rebalances and trades cost 10 bps. Sharpe-ratio differences were tested with a block bootstrap and checked across sub-periods, window lengths and cost levels.',
+    technologies: ['Python', 'pandas', 'SciPy', 'Portfolio optimisation', 'Bootstrap statistics'],
+    outcomes: [
+      {
+        text: 'Equal weighting proved very hard to beat. Minimum variance had the best Sharpe ratio (0.548 vs 0.496) with about a quarter less volatility; maximum Sharpe traded ten times as much and did worse.',
+        verified: true,
+      },
+    ],
+    links: [{ label: 'Source code and results on GitHub', href: 'https://github.com/Hassan-Rana/portfolio-backtest' }],
+  },
+  {
+    slug: 'chest-xray-diffusion',
+    title: 'Synthetic Chest X-rays for Data Augmentation',
+    period: 'Fall 2026',
+    status: 'completed',
+    summary:
+      'A class-conditional diffusion model that generates synthetic chest X-rays of normal lungs and pneumonia, used to test whether synthetic images help a pneumonia classifier.',
+    problem:
+      'Medical image datasets are small and imbalanced. Generative models can create extra training images, but they only help if the images are realistic, varied and not copies of the training data.',
+    methodology:
+      'Trained a 9-million-parameter conditional U-Net (DDPM with classifier-free guidance) in PyTorch on the Kaggle pneumonia dataset. Generated 10,000 synthetic images, checked them for memorisation and scored them with FID, then trained a ResNet-18 classifier on real, real + synthetic and synthetic-only data over three seeds.',
+    technologies: ['Python', 'PyTorch', 'Diffusion models', 'Computer vision', 'Google Colab'],
+    outcomes: [
+      {
+        text: 'With only 10% of the real data, adding synthetic images raised balanced accuracy from 0.856 to 0.881. A classifier trained on synthetic images alone reached 0.863 on real test X-rays. Synthetic images were further from their nearest training image than real test images were, so the model was not copying.',
+        verified: true,
+      },
+    ],
+    links: [{ label: 'Source code and notebooks on GitHub', href: 'https://github.com/Hassan-Rana/chest-xray-diffusion' }],
+  },
+  {
+    slug: 'mlops-model-serving',
+    title: 'MLOps: Model Serving & Drift Monitoring',
+    period: 'Fall 2026',
+    status: 'completed',
+    summary:
+      'What happens to a model after the notebook: reproducible training, a versioned model registry, a FastAPI service in Docker, CI tests and monitoring that detects data drift without waiting for labels.',
+    problem:
+      'Most models never reach production, and those that do can silently degrade when incoming data changes. The aim was to build the full path from training to a monitored service in a small, testable example.',
+    methodology:
+      'Trained and compared models with cross-validation, saved them in a versioned registry with metrics and data fingerprints, and served predictions with explanations over a FastAPI API packaged in Docker, with tests in GitHub Actions. A simulation recalibrates the "scanner" so some measurements arrive about 25% high, to see whether the drift monitor notices.',
+    technologies: ['Python', 'scikit-learn', 'FastAPI', 'Docker', 'GitHub Actions', 'Drift monitoring'],
+    outcomes: [
+      {
+        text: 'Held-out ROC-AUC 0.997. In the simulation the monitor flagged exactly the three shifted features from inputs alone, while accuracy fell from 98.2% to 94.7%.',
+        verified: true,
+      },
+    ],
+    links: [{ label: 'Source code on GitHub', href: 'https://github.com/Hassan-Rana/mlops-model-serving' }],
+  },
   /*{
     slug: 'bokeh-air-quality-dashboard',
     title: 'Interactive Air-Quality Dashboard',
